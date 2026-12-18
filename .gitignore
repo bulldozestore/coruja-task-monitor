@@ -83,3 +83,8 @@ compile_commands.json
 /subprojects/.wraplock
 _build
 BUILD
+
+# Local build artifacts
+/.flatpak-builder/
+/build-flatpak/
+/build/
