@@ -42,7 +42,7 @@
         </key>
 
         <key name="window-selected-page" type="s">
-            <default>"performance-page"</default>
+            <default>"apps-page"</default>
             <summary>Which page is shown on application startup</summary>
         </key>
 
@@ -136,7 +136,7 @@
         </key>
 
         <key name="apps-services-tree-view" type="b">
-            <default>true</default>
+            <default>false</default>
             <summary>Show apps, processes and services as a tree, nesting child processes under their parents</summary>
         </key>
 

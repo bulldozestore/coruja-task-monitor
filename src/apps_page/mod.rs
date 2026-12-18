@@ -53,6 +53,8 @@ mod imp {
         #[template_child]
         pub collapse_label: TemplateChild<gtk::Label>,
         #[template_child]
+        pub show_processes_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
         pub content_stack: TemplateChild<gtk::Stack>,
         #[template_child]
         pub table_view: TemplateChild<TableView>,
@@ -79,6 +81,7 @@ mod imp {
                 h1: TemplateChild::default(),
                 h2: TemplateChild::default(),
                 collapse_label: TemplateChild::default(),
+                show_processes_button: TemplateChild::default(),
                 content_stack: TemplateChild::default(),
                 table_view: TemplateChild::default(),
                 process_action_bar: TemplateChild::default(),
@@ -226,6 +229,16 @@ mod imp {
                 None,
                 None::<[_; 0]>,
             );
+            self.table_view.imp().set_second_section_visible(false);
+
+            self.show_processes_button.connect_toggled({
+                let table_view = self.table_view.downgrade();
+                move |btn| {
+                    if let Some(tv) = table_view.upgrade() {
+                        tv.imp().set_second_section_visible(btn.is_active());
+                    }
+                }
+            });
         }
     }
 

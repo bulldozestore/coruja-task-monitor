@@ -189,6 +189,8 @@ mod imp {
         #[template_child]
         label_info2: TemplateChild<gtk::Label>,
         #[template_child]
+        pub progress_bar: TemplateChild<gtk::ProgressBar>,
+        #[template_child]
         pub enabled_switch: TemplateChild<gtk::Switch>,
 
         #[property(get = Self::base_color, set = Self::set_base_color)]
@@ -203,6 +205,8 @@ mod imp {
         pub device_type: Cell<DeviceType>,
 
         pub user_activated: Cell<bool>,
+        pub bar_mode: Cell<bool>,
+        pub has_percent: Cell<bool>,
     }
 
     impl Default for SummaryGraph {
@@ -214,6 +218,7 @@ mod imp {
                 label_heading: Default::default(),
                 label_info1: Default::default(),
                 label_info2: Default::default(),
+                progress_bar: Default::default(),
                 enabled_switch: Default::default(),
 
                 base_color: PhantomData,
@@ -224,6 +229,8 @@ mod imp {
                 device_type: Cell::new(DeviceType::Unspecified),
 
                 user_activated: Cell::new(true),
+                bar_mode: Cell::new(false),
+                has_percent: Cell::new(false),
             }
         }
     }
@@ -256,6 +263,12 @@ mod imp {
             } else {
                 self.label_info1.set_visible(true);
             }
+            if let Some(pct) = parse_leading_percent(&info1) {
+                self.has_percent.set(true);
+                self.progress_bar.set_fraction(pct);
+                self.progress_bar.set_visible(self.bar_mode.get());
+                apply_traffic_light(&self.progress_bar, pct);
+            }
         }
 
         fn info2(&self) -> String {
@@ -268,6 +281,12 @@ mod imp {
                 self.label_info2.set_visible(false);
             } else {
                 self.label_info2.set_visible(true);
+            }
+            if let Some(pct) = parse_leading_percent(&info2) {
+                self.has_percent.set(true);
+                self.progress_bar.set_fraction(pct);
+                self.progress_bar.set_visible(self.bar_mode.get());
+                apply_traffic_light(&self.progress_bar, pct);
             }
         }
     }
@@ -377,6 +396,14 @@ impl SummaryGraph {
 
     pub fn graph_widget(&self) -> GraphWidget {
         self.imp().graph_widget.clone()
+    }
+
+    pub fn set_bar_mode(&self, bar_mode: bool) {
+        self.imp().bar_mode.set(bar_mode);
+        self.imp().graph_widget.set_visible(!bar_mode);
+        self.imp()
+            .progress_bar
+            .set_visible(bar_mode && self.imp().has_percent.get());
     }
 
     pub fn show_drop_hint_top(&self) {
@@ -539,5 +566,36 @@ mod tests {
             "cpu:show;disk-sda:hide;gpu-0:show;net-eth0:hide"
         );
         assert_eq!(parse_device_overrides(&serialized), forward);
+    }
+}
+
+fn parse_leading_percent(s: &str) -> Option<f64> {
+    let pct_idx = s.find('%')?;
+    let prefix = s[..pct_idx].trim();
+    let num_str: String = prefix
+        .chars()
+        .rev()
+        .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == ',')
+        .collect::<String>()
+        .chars()
+        .rev()
+        .collect();
+    if num_str.is_empty() {
+        return None;
+    }
+    let val = num_str.replace(',', ".").parse::<f64>().ok()?;
+    Some((val / 100.0).clamp(0.0, 1.0))
+}
+
+fn apply_traffic_light(bar: &gtk::ProgressBar, pct: f64) {
+    bar.remove_css_class("coruja-ok");
+    bar.remove_css_class("coruja-warn");
+    bar.remove_css_class("coruja-crit");
+    if pct > 0.85 {
+        bar.add_css_class("coruja-crit");
+    } else if pct > 0.60 {
+        bar.add_css_class("coruja-warn");
+    } else {
+        bar.add_css_class("coruja-ok");
     }
 }

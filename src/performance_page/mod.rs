@@ -63,7 +63,7 @@ mod gpu_details;
 mod memory;
 mod network;
 mod npu;
-mod summary_graph;
+pub mod summary_graph;
 pub mod widgets;
 
 type SummaryGraph = summary_graph::SummaryGraph;

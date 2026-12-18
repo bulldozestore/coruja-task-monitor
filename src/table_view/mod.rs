@@ -147,6 +147,8 @@ mod imp {
 
         pub filter_list_model: RefCell<Option<gtk::FilterListModel>>,
         pub sort_list_model: RefCell<Option<gtk::SortListModel>>,
+        pub root_model: RefCell<Option<gio::ListStore>>,
+        pub section_2: RefCell<Option<RowModel>>,
 
         search_configured: Cell<bool>,
         search_setup_tries: Cell<u8>,
@@ -186,6 +188,8 @@ mod imp {
 
                 filter_list_model: RefCell::new(None),
                 sort_list_model: RefCell::new(None),
+                root_model: RefCell::new(None),
+                section_2: RefCell::new(None),
 
                 search_configured: Cell::new(false),
                 search_setup_tries: Cell::new(1),
@@ -545,6 +549,8 @@ mod imp {
             let model = gio::ListStore::new::<RowModel>();
             model.append(section_item_1);
             model.append(section_item_2);
+            self.root_model.replace(Some(model.clone()));
+            self.section_2.replace(Some(section_item_2.clone()));
 
             let tree_model = Self::create_tree_model(model);
             let filter_list_model = self.configure_filter(tree_model, service_toggle_group);
@@ -568,6 +574,23 @@ mod imp {
             }
 
             settings::configure(&self.obj());
+        }
+
+        pub fn set_second_section_visible(&self, visible: bool) {
+            let (Some(model), Some(sec2)) = (
+                self.root_model.borrow().clone(),
+                self.section_2.borrow().clone(),
+            ) else {
+                return;
+            };
+            let pos = model.find(&sec2);
+            if visible && pos.is_none() {
+                model.append(&sec2);
+            } else if !visible {
+                if let Some(idx) = pos {
+                    model.remove(idx);
+                }
+            }
         }
 
         fn create_tree_model(model: impl IsA<gio::ListModel>) -> gtk::TreeListModel {

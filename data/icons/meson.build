@@ -1,9 +1,9 @@
 application_id = 'io.missioncenter.MissionCenter'
 
-scalable_dir = join_paths('hicolor', 'scalable', 'apps')
+icon_512_dir = join_paths('hicolor', '512x512', 'apps')
 install_data(
-  join_paths(scalable_dir, ('@0@.svg').format(application_id)),
-  install_dir: join_paths(get_option('datadir'), 'icons', scalable_dir)
+  join_paths(icon_512_dir, ('@0@.png').format(application_id)),
+  install_dir: join_paths(get_option('datadir'), 'icons', icon_512_dir)
 )
 
 symbolic_dir = join_paths('hicolor', 'symbolic', 'apps')

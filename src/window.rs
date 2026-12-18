@@ -268,7 +268,11 @@ mod imp {
         #[template_child]
         pub breakpoint: TemplateChild<adw::Breakpoint>,
         #[template_child]
-        pub split_view: TemplateChild<adw::OverlaySplitView>,
+        pub split_view: TemplateChild<gtk::Box>,
+        #[template_child]
+        pub sidebar_view: TemplateChild<adw::ToolbarView>,
+        #[template_child]
+        pub sidebar_sep: TemplateChild<gtk::Separator>,
         #[template_child]
         pub menu_button: TemplateChild<gtk::MenuButton>,
         #[template_child]
@@ -283,6 +287,14 @@ mod imp {
         pub sidebar_edit_mode_reset: TemplateChild<gtk::Button>,
         #[template_child]
         pub toggle_sidebar_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
+        pub sidebar_header: TemplateChild<adw::HeaderBar>,
+        #[template_child]
+        pub mini_mode_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
+        pub meter_graph_button: TemplateChild<gtk::ToggleButton>,
+        #[template_child]
+        pub meter_bar_button: TemplateChild<gtk::ToggleButton>,
         #[template_child]
         pub sidebar: TemplateChild<gtk::ListBox>,
         #[template_child]
@@ -341,6 +353,8 @@ mod imp {
             Self {
                 breakpoint: TemplateChild::default(),
                 split_view: TemplateChild::default(),
+                sidebar_view: TemplateChild::default(),
+                sidebar_sep: TemplateChild::default(),
                 window_content: TemplateChild::default(),
                 menu_button: TemplateChild::default(),
                 bottom_bar: TemplateChild::default(),
@@ -348,6 +362,10 @@ mod imp {
                 sidebar_edit_mode_disable_all: TemplateChild::default(),
                 sidebar_edit_mode_reset: TemplateChild::default(),
                 toggle_sidebar_button: TemplateChild::default(),
+                sidebar_header: TemplateChild::default(),
+                mini_mode_button: TemplateChild::default(),
+                meter_graph_button: TemplateChild::default(),
+                meter_bar_button: TemplateChild::default(),
                 sidebar: TemplateChild::default(),
                 sidebar_stack: TemplateChild::default(),
                 performance_page: TemplateChild::default(),
@@ -472,7 +490,9 @@ mod imp {
 
             if should_show_services_page {
                 self.services_stack_page.set_visible(true);
-                result &= self.services_page.update_readings(readings);
+                if self.services_page_active.get() && !self.mini_mode_button.is_active() {
+                    result &= self.services_page.update_readings(readings);
+                }
             } else {
                 self.services_stack_page.set_visible(false);
             }
@@ -610,36 +630,8 @@ mod imp {
                 gio::SimpleAction::new_stateful("toggle-sidebar", None, &true.to_variant());
             action.connect_activate({
                 let this = self.obj().downgrade();
-                move |action, _| {
-                    let Some(this) = this.upgrade() else {
-                        return;
-                    };
-                    let imp = this.imp();
-
-                    if imp.summary_mode.get() {
-                        return;
-                    }
-
-                    let old_state = imp.split_view.shows_sidebar();
-
-                    let new_state = !old_state;
-                    action.set_state(&new_state.to_variant());
-                    imp.toggle_sidebar_button.set_active(new_state);
-
-                    if old_state != imp.user_hid_sidebar.get() {
-                        if imp.performance_page_active.get() {
-                            if !imp.window_width_below_threshold() {
-                                imp.split_view.set_collapsed(false);
-                            }
-                        } else if new_state == false {
-                            // If the use dismisses the siderbar using the keyboard shortcut, while
-                            // not in the performance page, don't treat it as an intentional action.
-                            return;
-                        }
-
-                        imp.user_hid_sidebar.set(old_state);
-                        imp.obj().notify_user_hid_sidebar();
-                    }
+                move |_, _| {
+                    // Sidebar is permanently fixed
                 }
             });
             self.obj().add_action(&action);
@@ -728,14 +720,7 @@ mod imp {
 
         #[inline]
         pub(crate) fn should_hide_sidebar(&self) -> bool {
-            let performance_page_active = self.performance_page_active.get();
-            let summary_mode = self.summary_mode.get();
-            let user_hid_sidebar = self.user_hid_sidebar.get();
-
-            !performance_page_active
-                || user_hid_sidebar
-                || summary_mode
-                || self.window_width_below_threshold()
+            false
         }
     }
 
@@ -907,6 +892,59 @@ mod imp {
             self.header_search_entry
                 .set_key_capture_widget(Some(&self.header_search_entry.get()));
 
+            self.meter_bar_button.connect_toggled({
+                let this = self.obj().downgrade();
+                move |btn| {
+                    let Some(window) = this.upgrade() else {
+                        return;
+                    };
+                    let bar_mode = btn.is_active();
+                    let sidebar = &window.imp().sidebar;
+                    let mut child = sidebar.first_child();
+                    while let Some(w) = child {
+                        if let Some(row) = w.downcast_ref::<gtk::ListBoxRow>() {
+                            if let Some(summary) = row
+                                .child()
+                                .and_downcast::<crate::performance_page::summary_graph::SummaryGraph>()
+                            {
+                                summary.set_bar_mode(bar_mode);
+                            }
+                        }
+                        child = w.next_sibling();
+                    }
+                }
+            });
+
+            self.mini_mode_button.connect_toggled({
+                let this = self.obj().downgrade();
+                move |btn| {
+                    let Some(window) = this.upgrade() else {
+                        return;
+                    };
+                    let imp = window.imp();
+                    if btn.is_active() {
+                        imp.sidebar_header.set_show_end_title_buttons(true);
+                        btn.set_label(&crate::i18n::i18n("Expand"));
+                        imp.sidebar_view.set_hexpand(true);
+                        imp.sidebar_sep.set_visible(false);
+                        imp.window_content.set_visible(false);
+                        window.unmaximize();
+                        window.set_visible(false);
+                        window.set_default_size(290, 620);
+                        window.present();
+                    } else {
+                        imp.sidebar_header.set_show_end_title_buttons(false);
+                        btn.set_label(&crate::i18n::i18n("Mini"));
+                        imp.sidebar_view.set_hexpand(false);
+                        imp.sidebar_sep.set_visible(true);
+                        imp.window_content.set_visible(true);
+                        window.set_visible(false);
+                        window.set_default_size(880, 560);
+                        window.present();
+                    }
+                }
+            });
+
             self.header_search_entry.connect_search_started({
                 let this = self.obj().downgrade();
                 move |_| {
@@ -963,10 +1001,6 @@ mod imp {
 
                     this.apps_page.collapse();
                     this.services_page.collapse();
-
-                    if this.performance_page_active.get() {
-                        this.split_view.set_collapsed(this.should_hide_sidebar());
-                    }
                 }
             });
             self.breakpoint.connect_unapply({
@@ -983,49 +1017,12 @@ mod imp {
 
                     this.apps_page.expand();
                     this.services_page.expand();
-
-                    this.split_view.set_collapsed(this.should_hide_sidebar());
                 }
             });
 
-            self.obj().connect_performance_page_active_notify({
-                let this = self.obj().downgrade();
-                move |_| {
-                    let this = match this.upgrade() {
-                        Some(this) => this,
-                        None => return,
-                    };
-                    let this = this.imp();
+            self.obj().connect_performance_page_active_notify(|_| {});
 
-                    if this.performance_page_active.get() {
-                        let should_hide_sidebar = this.should_hide_sidebar();
-                        this.split_view.set_collapsed(should_hide_sidebar);
-                        this.split_view.set_show_sidebar(!should_hide_sidebar);
-                    } else {
-                        this.split_view.set_collapsed(true);
-                        this.split_view.set_show_sidebar(false);
-                    }
-                }
-            });
-
-            self.obj().connect_summary_mode_notify({
-                let this = self.obj().downgrade();
-                move |_| {
-                    let this = match this.upgrade() {
-                        Some(this) => this,
-                        None => return,
-                    };
-                    let this = this.imp();
-
-                    if this.summary_mode.get() {
-                        this.split_view.set_show_sidebar(false);
-                    } else if !this.window_width_below_threshold() {
-                        this.split_view.set_collapsed(false);
-                        this.split_view
-                            .set_show_sidebar(!this.user_hid_sidebar.get());
-                    }
-                }
-            });
+            self.obj().connect_summary_mode_notify(|_| {});
 
             self.performance_page.connect_info_button_visible_notify({
                 let this = self.obj().downgrade();
@@ -1214,8 +1211,6 @@ impl MissionCenterWindow {
             .flags(BindingFlags::INVERT_BOOLEAN)
             .build();
 
-        imp.split_view.set_collapsed(imp.should_hide_sidebar());
-
         if let Ok(sys_info) = app!().sys_info() {
             sys_info.continue_reading();
         } else {
@@ -1251,7 +1246,7 @@ impl MissionCenterWindow {
 
         result &= this.performance_page.update_readings(readings);
 
-        if readings.includes_app_data {
+        if readings.includes_app_data && !this.mini_mode_button.is_active() {
             result &= this.apps_page.update_readings(readings);
             result &= this.update_services(readings);
         }

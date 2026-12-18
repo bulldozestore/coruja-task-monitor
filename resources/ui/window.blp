@@ -21,22 +21,25 @@ using Gtk 4.0;
 using Adw 1;
 
 template $MissionCenterWindow: Adw.ApplicationWindow {
-    width-request: 360;
+    width-request: 280;
     height-request: 400;
-    default-width: 800;
-    default-height: 480;
-    title: "Mission Center";
+    default-width: 880;
+    default-height: 560;
+    title: "Coruja Task Monitor";
     summary-mode: bind performance_page.summary-mode;
-    collapse-threshold: 1000;
+    collapse-threshold: 550;
 
     Adw.Breakpoint breakpoint {}
 
-    content: Adw.OverlaySplitView split_view {
-        show-sidebar: bind toggle_sidebar_button.active bidirectional;
+    content: Box split_view {
+        orientation: horizontal;
 
-        sidebar: Adw.ToolbarView {
+        Adw.ToolbarView sidebar_view {
+            width-request: 265;
+            hexpand: false;
             [top]
-            Adw.HeaderBar {
+            Adw.HeaderBar sidebar_header {
+                show-end-title-buttons: false;
                 [start]
                 Box {
                     visible: bind toggle_sidebar_edit_mode_button.active;
@@ -58,14 +61,24 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                 }
 
                 title-widget: Adw.WindowTitle {
-                    title: _("Devices");
+                    title: "Coruja";
                 };
 
                 [end]
-                ToggleButton toggle_sidebar_edit_mode_button {
-                    icon-name: "edit-symbolic";
-                    tooltip-text: _("Edit Sidebar");
-                    active: false;
+                Box {
+                    spacing: 4;
+
+                    ToggleButton mini_mode_button {
+                        label: _("Mini");
+                        tooltip-text: _("Mini Mode / Full Mode");
+                        active: false;
+                    }
+
+                    ToggleButton toggle_sidebar_edit_mode_button {
+                        icon-name: "edit-symbolic";
+                        tooltip-text: _("Edit Sidebar");
+                        active: false;
+                    }
                 }
             }
 
@@ -98,13 +111,44 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                     };
                 }
             }
-        };
 
-        content: Adw.ToolbarView window_content {
+            [bottom]
+            Box {
+                orientation: horizontal;
+                margin-top: 6;
+                margin-bottom: 8;
+                margin-start: 8;
+                margin-end: 8;
+
+                styles [
+                    "linked",
+                ]
+
+                ToggleButton meter_graph_button {
+                    label: _("Graph");
+                    active: true;
+                    hexpand: true;
+                }
+
+                ToggleButton meter_bar_button {
+                    label: _("Bar");
+                    group: meter_graph_button;
+                    hexpand: true;
+                }
+            }
+        }
+
+        Separator sidebar_sep {
+            orientation: vertical;
+        }
+
+        Adw.ToolbarView window_content {
+            hexpand: true;
             [top]
             Adw.HeaderBar header_bar {
                 [start]
                 ToggleButton toggle_sidebar_button {
+                    visible: false;
                     action-name: "win.toggle-sidebar";
                     icon-name: "sidebar-toggle-left-symbolic";
                     tooltip-text: _("Toggle Sidebar");
@@ -215,13 +259,43 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                         child: $ServicesPage services_page {};
                     }
                 }
+
+                Box {
+                    orientation: horizontal;
+                    margin-top: 4;
+                    margin-bottom: 4;
+                    margin-start: 12;
+                    margin-end: 12;
+
+                    Label {
+                        label: "Coruja Task Monitor";
+                        xalign: 0;
+                        hexpand: true;
+
+                        styles [
+                            "caption",
+                            "dim-label",
+                        ]
+                    }
+
+                    LinkButton {
+                        label: _("♥ Support");
+                        uri: "https://corujataskmonitor.pages.dev";
+                        tooltip-text: _("Support Coruja Task Monitor");
+
+                        styles [
+                            "caption",
+                            "pill",
+                        ]
+                    }
+                }
             };
 
             [bottom]
             Adw.ViewSwitcherBar bottom_bar {
                 stack: stack;
             }
-        };
+        }
     };
 }
 
@@ -246,20 +320,7 @@ menu primary_menu {
 
     section {
         item {
-            label: _("Open _Wiki");
-            verb-icon: "external-link-symbolic";
-            action: "app.open-wiki";
-        }
-
-        item {
-            label: _("Show _First Run Dialog");
-            action: "app.first-run-dialog";
-        }
-    }
-
-    section {
-        item {
-            label: _("_About Mission Center");
+            label: _("_About Coruja Task Monitor");
             action: "app.about";
         }
     }

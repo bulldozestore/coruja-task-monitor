@@ -1,0 +1,7 @@
+diff --git a/platform-linux/crates/app-rummage b/platform-linux/crates/app-rummage
+index f286c50..f89e1e2 160000
+--- a/platform-linux/crates/app-rummage
++++ b/platform-linux/crates/app-rummage
+@@ -1 +1 @@
+-Subproject commit f286c503a24132f109906682c4d8b989ec2bda6a
++Subproject commit f89e1e258c924311ecd2092df1979102ff4996ec

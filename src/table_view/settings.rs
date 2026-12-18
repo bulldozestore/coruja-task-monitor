@@ -91,7 +91,7 @@ pub fn is_hide_zeroes_active() -> bool {
 }
 
 pub fn is_tree_view() -> bool {
-    TREE_VIEW.load(Ordering::Relaxed)
+    false
 }
 
 fn merged_stats_enabled(settings: &gio::Settings) -> bool {

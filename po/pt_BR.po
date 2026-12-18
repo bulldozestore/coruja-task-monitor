@@ -3340,3 +3340,30 @@ msgstr "_Sair"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Mini Mode / Full Mode"
+msgstr "Modo Mini / Completo"
+
+msgid "Graph"
+msgstr "Gráfico"
+
+msgid "Bar"
+msgstr "Barra"
+
+msgid "♥ Support"
+msgstr "♥ Apoiar"
+
+msgid "Support Coruja Task Monitor"
+msgstr "Apoiar o desenvolvimento do Coruja Task Monitor"
+
+msgid "Show all processes"
+msgstr "Mostrar todos os processos"
+
+msgid "Mini"
+msgstr "Mini"
+
+msgid "Expand"
+msgstr "Expandir"
+
+msgid "_About Coruja Task Monitor"
+msgstr "_Sobre o Coruja Task Monitor"

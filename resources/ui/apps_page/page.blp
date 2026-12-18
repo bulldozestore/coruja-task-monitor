@@ -80,7 +80,15 @@ template $AppsPage : Box {
               valign: end;
               spacing: 5;
 
+              ToggleButton show_processes_button {
+                margin-end: 5;
+                label: _("Processes");
+                active: false;
+                tooltip-text: _("Show all processes");
+              }
+
               Button {
+                visible: false;
                 margin-end: 5;
 
                 action-name: "apps-page.collapse-all";
