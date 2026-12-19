@@ -1374,7 +1374,7 @@ impl PerformancePageGpu {
             }
         });
 
-        settings.connect_changed(Some("app-update-interval"), {
+        settings.connect_changed(Some("app-update-interval-u64"), {
             let this = this.downgrade();
             move |settings, _| {
                 if let Some(this) = this.upgrade() {
