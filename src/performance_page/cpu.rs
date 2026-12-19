@@ -674,20 +674,24 @@ mod imp {
             }
 
             if let Some(speed) = this.speed.get() {
-                if this.is_bogomips.get() {
-                    let freq = dynamic_cpu_info.current_frequency_mhz as f32;
+                if let Some(freq_mhz) = dynamic_cpu_info.current_frequency_mhz.filter(|&f| f > 0) {
+                    if this.is_bogomips.get() {
+                        let freq = freq_mhz as f32;
 
-                    this.bottom_graph
-                        .add_single_data_point(GRAPH_CLOCK_DATASET, vec![freq]);
+                        this.bottom_graph
+                            .add_single_data_point(GRAPH_CLOCK_DATASET, vec![freq]);
 
-                    speed.set_text(&format!("{:.2} BogoMIPS", freq));
+                        speed.set_text(&format!("{:.2} BogoMIPS", freq));
+                    } else {
+                        let freq = freq_mhz as f32 * 1000. * 1000.;
+
+                        this.bottom_graph
+                            .add_single_data_point(GRAPH_CLOCK_DATASET, vec![freq]);
+
+                        speed.set_text(&crate::to_human_readable_nice(freq, &DataType::Hertz));
+                    }
                 } else {
-                    let freq = dynamic_cpu_info.current_frequency_mhz as f32 * 1000. * 1000.;
-
-                    this.bottom_graph
-                        .add_single_data_point(GRAPH_CLOCK_DATASET, vec![freq]);
-
-                    speed.set_text(&crate::to_human_readable_nice(freq, &DataType::Hertz));
+                    speed.set_text(&i18n("Unknown"));
                 }
             }
 
