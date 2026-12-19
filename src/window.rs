@@ -1330,9 +1330,8 @@ impl MissionCenterWindow {
     pub fn sync_collection_flags(&self) {
         let imp = self.imp();
         let mini = imp.mini_mode_button.is_active();
-        let want_apps_procs =
-            !mini && (imp.apps_page_active.get() || imp.services_page_active.get());
-        let want_services = !mini && imp.services_page_active.get();
+        let want_apps_procs = !mini && (self.apps_page_active() || self.services_page_active());
+        let want_services = !mini && self.services_page_active();
 
         if let Ok(sys_info) = app!().sys_info() {
             sys_info.set_collection_flags(want_apps_procs, want_services);

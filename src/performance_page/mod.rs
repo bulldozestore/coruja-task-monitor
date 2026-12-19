@@ -1517,9 +1517,7 @@ mod imp {
                 .build();
 
             self.page_stack.add_named(&status, Some("gpu-unavailable"));
-            let mut summary_graphs = self.summary_graphs.take();
-            self.add_sidebar_entry(&summary, &mut summary_graphs);
-            self.summary_graphs.set(summary_graphs);
+            self.add_to_sidebar(&summary);
             self.gpu_unavailable.replace(Some((summary, status)));
         }
 
