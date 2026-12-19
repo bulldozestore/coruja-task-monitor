@@ -2888,3 +2888,6 @@ msgstr "_Изађи"
 
 #~ msgid "Shared memory usage over "
 #~ msgstr "Употреба дељене меморије током "
+
+msgid "Support the project with a donation"
+msgstr "Подржите пројекат донацијом"

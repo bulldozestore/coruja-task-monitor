@@ -3367,3 +3367,6 @@ msgstr "Mini"
 
 msgid "Expand"
 msgstr "Expandir"
+
+msgid "Support the project with a donation"
+msgstr "Apoie o projeto com uma doação"

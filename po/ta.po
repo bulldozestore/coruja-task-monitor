@@ -2937,3 +2937,6 @@ msgstr "வெளியேறு"
 
 #~ msgid "bps"
 #~ msgstr "பிபிஎச்"
+
+msgid "Support the project with a donation"
+msgstr "நன்கொடை மூலம் திட்டத்தை ஆதரிக்கவும்"

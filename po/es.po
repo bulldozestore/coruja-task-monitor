@@ -3446,3 +3446,6 @@ msgstr "_Salir"
 
 msgid "Support the project"
 msgstr "Apoya el proyecto"
+
+msgid "Support the project with a donation"
+msgstr "Apoya el proyecto con una donación"

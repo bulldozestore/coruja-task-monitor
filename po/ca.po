@@ -3013,3 +3013,6 @@ msgstr "_Surt"
 
 #~ msgid "More info"
 #~ msgstr "Més informació"
+
+msgid "Support the project with a donation"
+msgstr "Dona suport al projecte amb una donació"

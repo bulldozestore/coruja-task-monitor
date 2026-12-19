@@ -3543,3 +3543,6 @@ msgstr "_Выйти"
 
 #~ msgid "% Utilization over {} seconds"
 #~ msgstr "% Использования за {} секунд"
+
+msgid "Support the project with a donation"
+msgstr "Поддержите проект пожертвованием"

@@ -2973,3 +2973,6 @@ msgstr "_Scoir"
 
 #~ msgid "bps"
 #~ msgstr "bps"
+
+msgid "Support the project with a donation"
+msgstr "Tacaigh leis an tionscadal le síntiús"

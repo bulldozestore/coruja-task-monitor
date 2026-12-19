@@ -277,9 +277,9 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                         ]
                     }
 
-                    Button support_button {
-                        sensitive: false;
-                        tooltip-text: _("Support link not configured yet");
+                    LinkButton support_button {
+                        uri: "https://ko-fi.com/bulldozestore";
+                        tooltip-text: _("Support the project with a donation");
 
                         styles [
                             "caption",
@@ -291,11 +291,12 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                             spacing: 6;
 
                             Image {
-                                icon-name: "emblem-favorite-symbolic";
+                                icon-name: "coruja-heart-symbolic";
+                                pixel-size: 14;
                             }
 
                             Label {
-                                label: _("Support the project");
+                                label: _("Support the project with a donation");
                             }
                         };
                     }

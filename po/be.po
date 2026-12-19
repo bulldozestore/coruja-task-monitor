@@ -3090,3 +3090,6 @@ msgstr "_Выйсці"
 
 #~ msgid "More info"
 #~ msgstr "Падрабязней"
+
+msgid "Support the project with a donation"
+msgstr "Падтрымайце праект ахвяраваннем"

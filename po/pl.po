@@ -3161,3 +3161,6 @@ msgstr "_Zamknij"
 
 #~ msgid "% Utilization"
 #~ msgstr "% wykorzystania"
+
+msgid "Support the project with a donation"
+msgstr "Wesprzyj projekt darowizną"

@@ -124,15 +124,18 @@ progressbar.coruja-crit > trough > progress {
 
 linkbutton.coruja-support-pill,
 button.coruja-support-pill {
-    background-color: alpha(@coruja_amber, 0.90);
+    background-color: #f2b035;
     color: @coruja_petrol;
     font-weight: 600;
-    padding: 3px 12px;
+    padding: 5px 14px;
     border-radius: 9999px;
+    border: 1px solid alpha(#b87b0f, 0.35);
+    box-shadow: 0 1px 2px alpha(black, 0.16);
     text-decoration: none;
 }
 
 linkbutton.coruja-support-pill:hover,
 button.coruja-support-pill:hover {
-    background-color: @coruja_amber;
+    background-color: #f7be4f;
+    color: @coruja_petrol;
 }

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Coruja Task Monitor — Monitor de Sistema para Linux</title>
+  <meta name="description" content="Coruja Task Monitor: monitor de sistema moderno, leve e Open Source (GPL-3.0) para Linux em Rust, GTK4 e Libadwaita." />
+  <meta property="og:title" content="Coruja Task Monitor" />
+  <meta property="og:description" content="Monitor de sistema para Linux em Rust, GTK4 e Libadwaita: Performance, Aplicativos agrupados, Serviços e Modo Mini." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="assets/coruja-icon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <img src="assets/coruja-icon.png" alt="Coruja Task Monitor" width="34" height="34" />
+        <span>Coruja Task Monitor</span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#features" data-i18n="nav_features">Recursos</a>
+        <a href="#screenshots" data-i18n="nav_shots">Telas</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+        <a href="https://github.com/bulldozestore/coruja-task-monitor" target="_blank" rel="noopener">GitHub</a>
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button type="button" class="lang-btn active" data-lang="pt">PT</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="es">ES</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="badge" data-i18n="hero_badge">Linux • Rust • GTK4 + Libadwaita • GPL-3.0</span>
+          <h1 data-i18n="hero_title">Monitoramento de sistema claro, rápido e nativo para Linux.</h1>
+          <p class="lead" data-i18n="hero_lead">
+            Acompanhe CPU, memória, GPU, discos e rede na barra lateral fixa, gerencie aplicativos com seus processos agrupados, controle serviços systemd/OpenRC e use o Modo Mini sempre visível.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#download" data-i18n="hero_dl">Instalar no Linux</a>
+            <a class="btn btn-gold" href="https://ko-fi.com/bulldozestore" target="_blank" rel="noopener">
+              <span aria-hidden="true">♥</span>
+              <span data-i18n="donate_btn">Apoie o projeto com uma doação</span>
+            </a>
+          </div>
+          <p class="compat-note" data-i18n="compat_note">
+            Compatível exclusivamente com Linux (x86_64). Não disponível para Windows ou macOS.
+          </p>
+        </div>
+        <div class="hero-shot">
+          <img src="assets/apps.png" alt="Coruja Task Monitor — Aba Aplicativos" loading="eager" />
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2 data-i18n="feat_title">Principais Funcionalidades</h2>
+        <div class="cards">
+          <article class="card">
+            <h3 data-i18n="f1_t">Barra Lateral Permanente</h3>
+            <p data-i18n="f1_d">CPU, Memória, GPU, Discos e Rede sempre visíveis, com alternância rápida entre gráfico histórico e barra com semáforo inteligente.</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="f2_t">Aplicativos Agrupados</h3>
+            <p data-i18n="f2_d">Totais consolidados por aplicativo, expansão para visualizar subprocessos individuais, busca fixa e ordenação por CPU, RAM, Swap, Disco ou GPU.</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="f3_t">Serviços &amp; Segurança</h3>
+            <p data-i18n="f3_d">Gerenciamento de serviços systemd (usuário e sistema) e OpenRC, e encerramento de processos protegido por pidfd contra reutilização de PID.</p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="f4_t">Modo Mini Compacto</h3>
+            <p data-i18n="f4_d">Painel compacto dedicado para manter métricas essenciais na tela sem ocupar espaço de trabalho.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots" class="section section-alt">
+      <div class="container">
+        <h2 data-i18n="shots_title">Capturas de Tela Reais</h2>
+        <div class="shots-grid">
+          <figure class="shot-card">
+            <img src="assets/apps.png" alt="Tela Aplicativos" loading="lazy" />
+            <figcaption data-i18n="cap_apps">Aplicativos — Agrupamento por aplicativo, busca fixa e botão de apoio.</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <img src="assets/performance.png" alt="Tela Performance" loading="lazy" />
+            <figcaption data-i18n="cap_perf">Performance — Gráficos detalhados de CPU, memória, energia e hardware.</figcaption>
+          </figure>
+          <figure class="shot-card">
+            <img src="assets/services.png" alt="Tela Serviços" loading="lazy" />
+            <figcaption data-i18n="cap_serv">Serviços — Filtros rápidos por estado e ações de iniciar, parar e reiniciar.</figcaption>
+          </figure>
+          <figure class="shot-card shot-mini">
+            <img src="assets/mini.png" alt="Modo Mini" loading="lazy" />
+            <figcaption data-i18n="cap_mini">Modo Mini — Painel compacto com CPU, RAM, discos, rede e GPU.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <div class="container">
+        <h2 data-i18n="dl_title">Download e Instalação (Linux)</h2>
+        <div class="cards two-col">
+          <article class="card">
+            <h3>Flatpak / Flathub</h3>
+            <p data-i18n="dl_flathub">Canal principal de distribuição (submissão em preparação; disponível após aprovação da Flathub).</p>
+            <pre><code>flatpak install flathub io.github.bulldozestore.CorujaTaskMonitor</code></pre>
+            <a class="btn btn-outline" href="https://flathub.org/" target="_blank" rel="noopener">Flathub</a>
+          </article>
+          <article class="card">
+            <h3>GitHub Releases &amp; Código-Fonte</h3>
+            <p data-i18n="dl_gh">Acompanhe versões publicadas, notas de lançamento e código-fonte oficial.</p>
+            <pre><code>git clone --recursive https://github.com/bulldozestore/coruja-task-monitor.git</code></pre>
+            <a class="btn btn-outline" href="https://github.com/bulldozestore/coruja-task-monitor/releases" target="_blank" rel="noopener">GitHub Releases</a>
+          </article>
+        </div>
+        <div class="card version-box">
+          <h3 data-i18n="ver_title">Histórico de Versões</h3>
+          <ul>
+            <li><strong>v1.2.0</strong> — Identidade Coruja (`io.github.bulldozestore.CorujaTaskMonitor`), barra lateral fixa, Modo Mini, agrupamento por aplicativo, correções de segurança (`pidfd`, rollback do setup, OpenRC, `app-rummage`) e botão de apoio no Ko-fi.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        © 2026 bulldozestore (Coruja Task Monitor) • Derivado do <a href="https://missioncenter.io" target="_blank" rel="noopener">Mission Center</a> (Mission Center Developers) • Licença <strong>GPL-3.0-or-later</strong>.
+      </p>
+      <a class="btn btn-gold btn-sm" href="https://ko-fi.com/bulldozestore" target="_blank" rel="noopener">
+        ♥ <span data-i18n="donate_btn">Apoie o projeto com uma doação</span>
+      </a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

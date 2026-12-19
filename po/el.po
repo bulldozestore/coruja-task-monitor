@@ -3327,3 +3327,6 @@ msgstr "_Κλείσιμο"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Υποστηρίξτε το έργο με μια δωρεά"

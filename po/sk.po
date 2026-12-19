@@ -3163,3 +3163,6 @@ msgstr ""
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Podporte projekt darom"

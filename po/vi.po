@@ -2871,3 +2871,6 @@ msgstr "_Thoát"
 
 #~ msgid "_About System"
 #~ msgstr "_Giới thiệu về hệ thống"
+
+msgid "Support the project with a donation"
+msgstr "Ủng hộ dự án bằng một khoản đóng góp"

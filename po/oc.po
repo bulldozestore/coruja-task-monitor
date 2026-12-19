@@ -2732,3 +2732,6 @@ msgstr ""
 
 #~ msgid "Written in Rust"
 #~ msgstr "Escrich en Rust"
+
+msgid "Support the project with a donation"
+msgstr "Sostenètz lo projècte amb un don"

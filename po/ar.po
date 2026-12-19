@@ -2923,3 +2923,6 @@ msgstr "أ_نه"
 
 #~ msgid "Flatpak first"
 #~ msgstr "Flatpak اولا"
+
+msgid "Support the project with a donation"
+msgstr "ادعم المشروع بتبرع"

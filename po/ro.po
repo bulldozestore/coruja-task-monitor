@@ -3046,3 +3046,6 @@ msgstr "_Ieșire"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Sprijină proiectul cu o donație"

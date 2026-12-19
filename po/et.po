@@ -2926,3 +2926,6 @@ msgstr "_Välju"
 
 #~ msgid "bps"
 #~ msgstr "b/s"
+
+msgid "Support the project with a donation"
+msgstr "Toeta projekti annetusega"

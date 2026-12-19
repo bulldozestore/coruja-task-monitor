@@ -3148,3 +3148,6 @@ msgstr "_Beenden"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Unterstützen Sie das Projekt mit einer Spende"

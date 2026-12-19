@@ -2973,3 +2973,6 @@ msgstr "_Saír"
 
 #~ msgid "bps"
 #~ msgstr "bps"
+
+msgid "Support the project with a donation"
+msgstr "Apoia o proxecto cunha doazón"
