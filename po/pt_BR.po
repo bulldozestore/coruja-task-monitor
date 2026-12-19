@@ -1636,7 +1636,7 @@ msgstr "Página de Aplicativos"
 #: resources/ui/keyboard_shortcuts.blp:104
 #: resources/ui/keyboard_shortcuts.blp:133 resources/ui/window.blp:164
 msgid "Search"
-msgstr "Procurar"
+msgstr "Buscar"
 
 #: resources/ui/keyboard_shortcuts.blp:114
 msgid "Stop App or Process"

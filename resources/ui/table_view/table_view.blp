@@ -21,12 +21,23 @@
 using Gtk 4.0;
 
 template $TableView: Box {
+  orientation: vertical;
+  hexpand: true;
+  vexpand: true;
+
   Frame {
+    hexpand: true;
+    vexpand: true;
+
     child: ScrolledWindow {
       hexpand: true;
       vexpand: true;
+      hscrollbar-policy: automatic;
+      vscrollbar-policy: automatic;
 
       ColumnView column_view {
+        hexpand: true;
+        vexpand: true;
         styles [
           "rich-list"
         ]

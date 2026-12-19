@@ -99,6 +99,22 @@ fn merged_stats_enabled(settings: &gio::Settings) -> bool {
         && settings.boolean("apps-page-merged-process-stats")
 }
 
+fn find_column_by_id(column_view: &gtk::ColumnView, id: &str) -> Option<gtk::ColumnViewColumn> {
+    let columns = column_view.columns();
+    for i in 0..columns.n_items() {
+        let Some(column) = columns
+            .item(i)
+            .and_then(|i| i.downcast::<gtk::ColumnViewColumn>().ok())
+        else {
+            continue;
+        };
+        if column.id().is_some_and(|cid| cid == id) {
+            return Some(column);
+        }
+    }
+    None
+}
+
 fn configure_sorting(table_view: &TableView, settings: &gio::Settings) {
     let column_view = table_view.column_view();
 
@@ -108,30 +124,25 @@ fn configure_sorting(table_view: &TableView, settings: &gio::Settings) {
     if !settings.boolean("apps-page-remember-sorting") {
         let _ = settings.set_string(sorting_column_name_key, "");
         let _ = settings.set_enum(sorting_order_key, gtk::ffi::GTK_SORT_ASCENDING);
+        if sorting_column_name_key.starts_with("apps-page") {
+            if let Some(cpu_col) = find_column_by_id(column_view, "cpu") {
+                column_view.sort_by_column(Some(&cpu_col), gtk::SortType::Descending);
+            }
+        }
         return;
     }
 
     let saved_id = settings.string(sorting_column_name_key);
     let order = settings.enum_(sorting_order_key);
 
-    let columns = column_view.columns();
-    let mut matched_column = None;
-    for i in 0..columns.n_items() {
-        let Some(column) = columns
-            .item(i)
-            .and_then(|i| i.downcast::<gtk::ColumnViewColumn>().ok())
-        else {
-            continue;
-        };
-        let Some(column_id) = column.id() else {
-            continue;
-        };
-
-        if column_id == saved_id.as_str() {
-            matched_column = Some(column);
-            break;
+    if saved_id.is_empty() && sorting_column_name_key.starts_with("apps-page") {
+        if let Some(cpu_col) = find_column_by_id(column_view, "cpu") {
+            column_view.sort_by_column(Some(&cpu_col), gtk::SortType::Descending);
+            return;
         }
     }
+
+    let matched_column = find_column_by_id(column_view, saved_id.as_str());
 
     let order = match order {
         gtk::ffi::GTK_SORT_ASCENDING => gtk::SortType::Ascending,

@@ -83,7 +83,7 @@ template $AppsPage : Box {
               ToggleButton show_processes_button {
                 margin-end: 5;
                 label: _("Processes");
-                active: false;
+                active: true;
                 tooltip-text: _("Show all processes");
               }
 
@@ -115,7 +115,10 @@ template $AppsPage : Box {
             }
           }
 
-          $TableView table_view {}
+          $TableView table_view {
+            hexpand: true;
+            vexpand: true;
+          }
         };
       }
     };

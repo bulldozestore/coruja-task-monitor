@@ -37,15 +37,16 @@ pub fn list_item_factory() -> gtk::SignalListItemFactory {
         let name_cell = NameCell::new();
 
         let list_cell = ListCell::new("column-view.show-context-menu");
-        list_cell.set_is_tree_view(true);
+        let is_tree = crate::table_view::is_tree_view();
+        list_cell.set_is_tree_view(is_tree);
         list_cell.set_child(Some(&name_cell));
 
         let expander = gtk::TreeExpander::new();
         expander.set_child(Some(&list_cell));
 
-        expander.set_hide_expander(false);
+        expander.set_hide_expander(!is_tree);
         expander.set_indent_for_icon(true);
-        expander.set_indent_for_depth(true);
+        expander.set_indent_for_depth(is_tree);
         expander.set_halign(gtk::Align::Start);
         expander.set_width_request(218);
 

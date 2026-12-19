@@ -83,9 +83,10 @@ fn special_shortcuts(
 
     fn toggle_search(window: &MissionCenterWindow) -> bool {
         let imp = window.imp();
-        let result = imp.search_button.is_visible() && !imp.search_button.is_active();
+        let result = window.apps_page_active() || window.services_page_active();
         if result {
-            let _ = WidgetExt::activate_action(window, "win.toggle-search", None);
+            imp.header_search_entry.grab_focus();
+            imp.header_search_entry.select_region(-1, -1);
         }
 
         result
@@ -314,13 +315,9 @@ mod imp {
         #[template_child]
         pub header_bar: TemplateChild<adw::HeaderBar>,
         #[template_child]
-        pub header_stack: TemplateChild<gtk::Stack>,
-        #[template_child]
         pub header_tabs: TemplateChild<adw::ViewSwitcher>,
         #[template_child]
         pub header_search_entry: TemplateChild<gtk::SearchEntry>,
-        #[template_child]
-        pub search_button: TemplateChild<gtk::ToggleButton>,
         #[template_child]
         pub stack: TemplateChild<adw::ViewStack>,
 
@@ -335,8 +332,8 @@ mod imp {
 
         #[property(name = "info-button-visible", get = Self::info_button_visible, type = bool)]
         _info_button_visible: [u8; 0],
-        #[property(name = "search-button-visible", get = Self::search_button_visible, type = bool)]
-        _search_button_visible: [u8; 0],
+        #[property(name = "search-entry-sensitive", get = Self::search_entry_sensitive, type = bool)]
+        _search_entry_sensitive: [u8; 0],
 
         #[property(get, set)]
         summary_mode: Cell<bool>,
@@ -380,10 +377,8 @@ mod imp {
                 services_stack_page: TemplateChild::default(),
                 services_page: TemplateChild::default(),
                 header_bar: TemplateChild::default(),
-                header_stack: TemplateChild::default(),
                 header_tabs: TemplateChild::default(),
                 header_search_entry: TemplateChild::default(),
-                search_button: TemplateChild::default(),
                 stack: TemplateChild::default(),
 
                 performance_page_active: Cell::new(true),
@@ -392,7 +387,7 @@ mod imp {
                 user_hid_sidebar: Cell::new(false),
 
                 _info_button_visible: [0; 0],
-                _search_button_visible: [0; 0],
+                _search_entry_sensitive: [0; 0],
 
                 summary_mode: Cell::new(false),
                 collapse_threshold: Cell::new(0),
@@ -417,7 +412,7 @@ mod imp {
             }
         }
 
-        fn search_button_visible(&self) -> bool {
+        fn search_entry_sensitive(&self) -> bool {
             self.apps_page_active.get() || self.services_page_active.get()
         }
     }
@@ -471,7 +466,7 @@ mod imp {
             }
 
             self.obj().notify_info_button_visible();
-            self.obj().notify_search_button_visible();
+            self.obj().notify_search_entry_sensitive();
             self.obj().sync_collection_flags();
 
             settings!()
@@ -489,6 +484,11 @@ mod imp {
 
             let mut result = true;
 
+            if !self.services_page_active.get() || self.mini_mode_button.is_active() {
+                self.services_stack_page.set_visible(true);
+                return result;
+            }
+
             self.services_refresh_counter
                 .update(|c| c.saturating_add(1));
             let services_refresh_counter = self.services_refresh_counter.get();
@@ -499,9 +499,7 @@ mod imp {
 
             if should_show_services_page {
                 self.services_stack_page.set_visible(true);
-                if self.services_page_active.get() && !self.mini_mode_button.is_active() {
-                    result &= self.services_page.update_readings(readings);
-                }
+                result &= self.services_page.update_readings(readings);
             } else {
                 self.services_stack_page.set_visible(false);
             }
@@ -514,34 +512,19 @@ mod imp {
         fn configure_actions(&self) {
             let app = app!();
 
-            let toggle_search =
-                gio::SimpleAction::new_stateful("toggle-search", None, &false.to_variant());
+            let toggle_search = gio::SimpleAction::new("toggle-search", None);
             toggle_search.connect_activate({
                 let this = self.obj().downgrade();
-                move |action, _| {
+                move |_, _| {
                     let this = match this.upgrade() {
                         Some(this) => this,
                         None => return,
                     };
                     let this = this.imp();
 
-                    let new_state = !action.state().and_then(|v| v.get::<bool>()).unwrap_or(true);
-                    action.set_state(&new_state.to_variant());
-                    this.search_button.set_active(new_state);
-
-                    if new_state {
-                        this.header_stack.set_visible_child_name("search-entry");
+                    if this.apps_page_active.get() || this.services_page_active.get() {
                         this.header_search_entry.grab_focus();
                         this.header_search_entry.select_region(-1, -1);
-
-                        this.header_stack.set_visible(true);
-                    } else {
-                        if this.window_width_below_threshold() {
-                            this.header_stack.set_visible(false);
-                        }
-
-                        this.header_search_entry.set_text("");
-                        this.header_stack.set_visible_child_name("view-switcher");
                     }
                 }
             });
@@ -831,6 +814,9 @@ mod imp {
                 }
             });
 
+            let (min_w, min_h) = super::MissionCenterWindow::normal_min_size();
+            self.obj().set_size_request(min_w, min_h);
+
             self.stack.connect_visible_child_notify({
                 let this = self.obj().downgrade();
                 move |_| {
@@ -840,12 +826,8 @@ mod imp {
                     };
                     let this = this.imp();
 
-                    if this.search_button.is_active() {
-                        let _ = WidgetExt::activate_action(
-                            this.obj().as_ref(),
-                            "win.toggle-search",
-                            None,
-                        );
+                    if !this.header_search_entry.text().is_empty() {
+                        this.header_search_entry.set_text("");
                     }
                     this.update_active_page();
                 }
@@ -873,7 +855,9 @@ mod imp {
                         }
                     }
 
-                    controller.forward(&imp.header_search_entry.get());
+                    if imp.apps_page_active.get() || imp.services_page_active.get() {
+                        controller.forward(&imp.header_search_entry.get());
+                    }
                     Propagation::Proceed
                 }
             });
@@ -932,16 +916,17 @@ mod imp {
                     };
                     let imp = window.imp();
                     if btn.is_active() {
+                        let (min_w, min_h) = super::MissionCenterWindow::normal_min_size();
                         let was_max = window.is_maximized();
                         let w = if was_max {
-                            settings!().int("window-width").max(960)
+                            settings!().int("window-width").max(min_w)
                         } else {
-                            window.width().max(960)
+                            window.width().max(min_w)
                         };
                         let h = if was_max {
-                            settings!().int("window-height").max(620)
+                            settings!().int("window-height").max(min_h)
                         } else {
-                            window.height().max(620)
+                            window.height().max(min_h)
                         };
                         imp.saved_normal_size.set((w, h, was_max));
 
@@ -956,6 +941,7 @@ mod imp {
                         if was_max {
                             window.unmaximize();
                         }
+                        window.set_size_request(320, 480);
                         window.set_default_size(340, 620);
                     } else {
                         imp.sidebar_header.set_show_end_title_buttons(false);
@@ -965,9 +951,13 @@ mod imp {
                         imp.sidebar_view.set_hexpand(false);
                         imp.sidebar_sep.set_visible(true);
                         imp.window_content.set_visible(true);
+                        let (min_w, min_h) = super::MissionCenterWindow::normal_min_size();
+                        window.set_size_request(min_w, min_h);
                         let (w, h, was_max) = imp.saved_normal_size.get();
-                        let (cw, ch) =
-                            super::MissionCenterWindow::clamp_to_monitor(w.max(960), h.max(620));
+                        let (cw, ch) = super::MissionCenterWindow::clamp_to_monitor(
+                            w.max(min_w),
+                            h.max(min_h),
+                        );
                         window.set_default_size(cw, ch);
                         if was_max {
                             window.maximize();
@@ -994,13 +984,8 @@ mod imp {
                 move |_| {
                     if let Some(this) = this.upgrade() {
                         let this = this.imp();
-
                         if this.apps_page_active.get() || this.services_page_active.get() {
-                            let _ = WidgetExt::activate_action(
-                                this.obj().as_ref(),
-                                "win.toggle-search",
-                                None,
-                            );
+                            this.header_search_entry.grab_focus();
                         }
                     }
                 }
@@ -1011,12 +996,8 @@ mod imp {
                 move |_| {
                     if let Some(this) = this.upgrade() {
                         let this = this.imp();
-                        if this.apps_page_active.get() || this.services_page_active.get() {
-                            let _ = WidgetExt::activate_action(
-                                this.obj().as_ref(),
-                                "win.toggle-search",
-                                None,
-                            );
+                        if !this.header_search_entry.text().is_empty() {
+                            this.header_search_entry.set_text("");
                         }
                     }
                 }
@@ -1038,11 +1019,6 @@ mod imp {
                     };
                     let this = this.imp();
 
-                    this.bottom_bar.set_reveal(true);
-                    if !this.search_button.is_active() {
-                        this.header_stack.set_visible(false);
-                    }
-
                     this.apps_page.collapse();
                     this.services_page.collapse();
                 }
@@ -1055,9 +1031,6 @@ mod imp {
                         None => return,
                     };
                     let this = this.imp();
-
-                    this.header_stack.set_visible(true);
-                    this.bottom_bar.set_reveal(false);
 
                     this.apps_page.expand();
                     this.services_page.expand();
@@ -1311,7 +1284,7 @@ impl MissionCenterWindow {
         self.is_suspended() && !self.is_active()
     }
 
-    pub fn clamp_to_monitor(w: i32, h: i32) -> (i32, i32) {
+    pub fn normal_min_size() -> (i32, i32) {
         if let Some(display) = gtk::gdk::Display::default() {
             if let Some(monitor) = display
                 .monitors()
@@ -1321,10 +1294,27 @@ impl MissionCenterWindow {
                 let geom = monitor.geometry();
                 let max_w = ((geom.width() as f64) * 0.92).round() as i32;
                 let max_h = ((geom.height() as f64) * 0.90).round() as i32;
-                return (w.min(max_w).max(320), h.min(max_h).max(400));
+                return (1020.min(max_w).max(320), 580.min(max_h).max(400));
             }
         }
-        (w.max(320), h.max(400))
+        (1020, 580)
+    }
+
+    pub fn clamp_to_monitor(w: i32, h: i32) -> (i32, i32) {
+        let (min_w, min_h) = Self::normal_min_size();
+        if let Some(display) = gtk::gdk::Display::default() {
+            if let Some(monitor) = display
+                .monitors()
+                .item(0)
+                .and_then(|obj| obj.downcast::<gtk::gdk::Monitor>().ok())
+            {
+                let geom = monitor.geometry();
+                let max_w = ((geom.width() as f64) * 0.92).round() as i32;
+                let max_h = ((geom.height() as f64) * 0.90).round() as i32;
+                return (w.min(max_w).max(min_w), h.min(max_h).max(min_h));
+            }
+        }
+        (w.max(min_w), h.max(min_h))
     }
 
     pub fn sync_collection_flags(&self) {

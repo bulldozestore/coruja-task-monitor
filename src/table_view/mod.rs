@@ -628,10 +628,6 @@ mod imp {
                 let search = || {
                     let window = window.imp();
 
-                    if !window.search_button.is_active() {
-                        return true;
-                    }
-
                     if window.header_search_entry.text().is_empty() {
                         return true;
                     }

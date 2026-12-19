@@ -23,6 +23,7 @@ use std::hash::Hash;
 
 use adw::glib::Bytes;
 use adw::{gdk, gio};
+use gtk::gdk::prelude::TextureExt;
 use gtk::gdk_pixbuf::{Colorspace, Pixbuf};
 use gtk::prelude::WidgetExt;
 use gtk::Image;
@@ -82,6 +83,48 @@ impl DecodedIcon {
 }
 
 pub fn decode_icon(bytes: &Bytes, width: i32) -> Option<DecodedIcon> {
+    let trimmed = bytes.as_ref().trim_ascii_start();
+    let looks_like_svg = trimmed.starts_with(b"<");
+
+    if !looks_like_svg {
+        if let Ok(texture) = gdk::Texture::from_bytes(bytes) {
+            let tw = texture.width().max(1);
+            let th = texture.height().max(1);
+            let mut downloader = gdk::TextureDownloader::new(&texture);
+            downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+            let (downloaded, dl_stride) = downloader.download_bytes();
+
+            let pixbuf = Pixbuf::from_bytes(
+                &downloaded,
+                Colorspace::Rgb,
+                true,
+                8,
+                tw,
+                th,
+                dl_stride as i32,
+            );
+            let scaled = if width > 0 && tw != width {
+                let scaled_h = ((th as f64) * (width as f64) / (tw as f64))
+                    .round()
+                    .max(1.0) as i32;
+                pixbuf
+                    .scale_simple(width, scaled_h, gtk::gdk_pixbuf::InterpType::Bilinear)
+                    .unwrap_or(pixbuf)
+            } else {
+                pixbuf
+            };
+            let rgba = unsafe { scaled.pixels() }.to_vec();
+            return Some(DecodedIcon {
+                rgba,
+                width: scaled.width(),
+                height: scaled.height(),
+                stride: scaled.rowstride(),
+                has_alpha: scaled.has_alpha(),
+                colorspace: scaled.colorspace(),
+            });
+        }
+    }
+
     let input_stream = gio::MemoryInputStream::from_bytes(bytes);
     let pixbuf =
         Pixbuf::from_stream_at_scale(&input_stream, width, -1, true, None::<&gio::Cancellable>)
@@ -137,6 +180,12 @@ impl CachedIcon {
     }
 
     pub fn set_icon_from_stringlike(image: &Image, icon_name: &str) -> bool {
+        if std::path::Path::new(icon_name).is_absolute() && std::path::Path::new(icon_name).exists()
+        {
+            image.set_from_file(Some(icon_name));
+            return true;
+        }
+
         let display = gdk::Display::default().unwrap();
         let icon_theme = gtk::IconTheme::for_display(&display);
 

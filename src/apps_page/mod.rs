@@ -230,13 +230,19 @@ mod imp {
                 None,
                 None::<[_; 0]>,
             );
-            self.table_view.imp().set_second_section_visible(false);
+            let show_processes = crate::settings!().boolean("apps-page-show-processes");
+            self.show_processes_button.set_active(show_processes);
+            self.table_view
+                .imp()
+                .set_second_section_visible(show_processes);
 
             self.show_processes_button.connect_toggled({
                 let table_view = self.table_view.downgrade();
                 move |btn| {
+                    let active = btn.is_active();
+                    let _ = crate::settings!().set_boolean("apps-page-show-processes", active);
                     if let Some(tv) = table_view.upgrade() {
-                        tv.imp().set_second_section_visible(btn.is_active());
+                        tv.imp().set_second_section_visible(active);
                     }
                 }
             });

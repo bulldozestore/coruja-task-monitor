@@ -163,6 +163,27 @@ mod imp {
                     }
                 });
 
+                if let Some(display) = gtk::gdk::Display::default() {
+                    let icon_theme = gtk::IconTheme::for_display(&display);
+                    let mut search_paths = vec![
+                        std::path::PathBuf::from("/usr/share/icons"),
+                        std::path::PathBuf::from("/usr/share/pixmaps"),
+                        std::path::PathBuf::from("/run/host/share/icons"),
+                        std::path::PathBuf::from("/run/host/share/pixmaps"),
+                        std::path::PathBuf::from("/var/lib/flatpak/exports/share/icons"),
+                    ];
+                    if let Some(home) = std::env::var_os("HOME") {
+                        let home = std::path::PathBuf::from(home);
+                        search_paths.push(home.join(".local/share/icons"));
+                        search_paths.push(home.join(".local/share/flatpak/exports/share/icons"));
+                    }
+                    for path in search_paths {
+                        if path.is_dir() {
+                            icon_theme.add_search_path(&path);
+                        }
+                    }
+                }
+
                 let (init_w, init_h) = crate::window::MissionCenterWindow::clamp_to_monitor(
                     settings.int("window-width").max(960),
                     settings.int("window-height").max(620),
@@ -270,9 +291,11 @@ impl MissionCenterApplication {
                         IconApply::Applied
                     }
                     Some(IconState::Failed) => {
-                        CachedIcon::apply_blank(image);
-
-                        IconApply::Unavailable
+                        if CachedIcon::set_icon_from_stringlike(image, &app_id) {
+                            IconApply::Applied
+                        } else {
+                            IconApply::Unavailable
+                        }
                     }
                     Some(IconState::Pending) => {
                         CachedIcon::apply_blank(image);

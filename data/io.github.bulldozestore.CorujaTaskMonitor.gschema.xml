@@ -46,6 +46,11 @@
             <summary>Which page is shown on application startup</summary>
         </key>
 
+        <key name="apps-page-show-processes" type="b">
+            <default>true</default>
+            <summary>Show individual processes in the Apps page by default</summary>
+        </key>
+
         <key name="window-interface-style" enum="io.github.bulldozestore.CorujaTaskMonitor.InterfaceStyle">
             <default>"system"</default>
             <summary>Interface Style</summary>
