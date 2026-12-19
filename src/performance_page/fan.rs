@@ -246,7 +246,11 @@ mod imp {
             }
 
             if let Some(speed_send) = this.speed.get() {
-                speed_send.set_text(&i18n_f("{} RPM", &[&format!("{}", fan.rpm)]));
+                if let Some(rpm) = fan.rpm {
+                    speed_send.set_text(&i18n_f("{} RPM", &[&format!("{}", rpm)]));
+                } else {
+                    speed_send.set_text(&i18n("Unknown"));
+                }
             }
 
             if let Some(pwm) = this.pwm.get() {
@@ -270,10 +274,10 @@ mod imp {
                     .set_text(&format!("{} °C", this.temp_graph.get_dataset_max_scale(0)));
             }
 
-            this.speed_graph.add_data_point(vec![
-                vec![fan.rpm as f32],
-                vec![fan.pwm_percent.unwrap_or(0.)],
-            ]);
+            if let Some(rpm) = fan.rpm {
+                this.speed_graph
+                    .add_data_point(vec![vec![rpm as f32], vec![fan.pwm_percent.unwrap_or(0.)]]);
+            }
 
             if fan.max_rpm.is_none() {
                 this.speed_max_y.set_text(&i18n_f(

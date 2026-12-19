@@ -2221,7 +2221,9 @@ mod imp {
 
                             if let Some((summary, page)) = pages.get(&Self::fan_page_name(&fan)) {
                                 let graph_widget = summary.graph_widget();
-                                graph_widget.add_data_point(vec![vec![fan.rpm as f32]]);
+                                if let Some(rpm) = fan.rpm {
+                                    graph_widget.add_data_point(vec![vec![rpm as f32]]);
+                                }
                                 if let Some(fan_name) = &fan.fan_label {
                                     summary.set_info1(fan_name.as_str());
                                 } else if let Some(temp_name) = &fan.temp_name {
@@ -2246,7 +2248,10 @@ mod imp {
                                 summary.set_info2(if let Some(pwm_percent) = fan.pwm_percent {
                                     format!("{:.0}%{}", pwm_percent * 100., temp_str)
                                 } else {
-                                    format!("{} RPM{}", fan.rpm, temp_str)
+                                    let rpm_str = fan
+                                        .rpm
+                                        .map_or_else(|| i18n("Unknown"), |r| format!("{r} RPM"));
+                                    format!("{}{}", rpm_str, temp_str)
                                 });
                                 result &= page.update_readings(fan, index);
                             } else {
