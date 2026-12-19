@@ -23,7 +23,7 @@ use std::fmt::Write;
 
 use adw::{self, subclass::prelude::*};
 use arrayvec::ArrayString;
-use glib::{g_critical, g_warning, ParamSpec, Properties, Value};
+use glib::{g_critical, g_debug, ParamSpec, Properties, Value};
 use gtk::{gio, glib, prelude::*};
 
 use magpie_types::gpus::Gpu;
