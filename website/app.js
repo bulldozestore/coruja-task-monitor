@@ -25,7 +25,7 @@ const I18N = {
     cap_serv: "Serviços — Filtros rápidos por estado e ações de iniciar, parar e reiniciar.",
     cap_mini: "Modo Mini — Painel compacto com CPU, RAM, discos, rede e GPU.",
     dl_title: "Download e Instalação (Linux)",
-    dl_flathub: "Canal principal de distribuição (submissão em preparação; disponível após aprovação da Flathub).",
+    dl_flathub: "Canal principal de distribuição (submissão em preparação; instalação ficará disponível após aprovação oficial na Flathub).",
     dl_gh: "Acompanhe versões publicadas, notas de lançamento e código-fonte oficial.",
     ver_title: "Histórico de Versões"
   },
@@ -55,7 +55,7 @@ const I18N = {
     cap_serv: "Services — Quick state filters and start/stop/restart actions.",
     cap_mini: "Mini Mode — Compact panel for CPU, RAM, drives, network and GPU.",
     dl_title: "Download & Installation (Linux)",
-    dl_flathub: "Primary distribution channel (submission in progress; available once approved by Flathub).",
+    dl_flathub: "Primary distribution channel (submission in preparation; install command will be available after Flathub approval).",
     dl_gh: "Follow published releases, release notes and official source code.",
     ver_title: "Version History"
   },
@@ -85,7 +85,7 @@ const I18N = {
     cap_serv: "Servicios — Filtros rápidos por estado y acciones de iniciar, detener y reiniciar.",
     cap_mini: "Modo Mini — Panel compacto con CPU, RAM, discos, red y GPU.",
     dl_title: "Descarga e Instalación (Linux)",
-    dl_flathub: "Canal principal de distribución (envío en preparación; disponible tras aprobación de Flathub).",
+    dl_flathub: "Canal principal de distribución (envío en preparación; la instalación estará disponible tras la aprobación oficial en Flathub).",
     dl_gh: "Consulta versiones publicadas, notas de lanzamiento y código fuente oficial.",
     ver_title: "Historial de Versiones"
   }

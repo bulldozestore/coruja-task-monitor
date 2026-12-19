@@ -15,7 +15,7 @@
 
 ## 2. Submissão na Flathub (`io.github.bulldozestore.CorujaTaskMonitor`)
 - **App ID:** `io.github.bulldozestore.CorujaTaskMonitor`
-- **Runtime / SDK:** `org.gnome.Platform//50` / `org.gnome.Sdk//50` + `rust-stable//25.08` + `llvm21//25.08`
+- **Runtime / SDK:** `org.gnome.Platform//51` / `org.gnome.Sdk//51` + `rust-stable//25.08` + `llvm21//25.08`
 - **Licença:** `GPL-3.0-or-later`
 - **Permissões atuais do manifesto:** `--share=ipc`, `--socket=x11`, `--socket=wayland`, `--device=all`, `--talk-name=org.freedesktop.Flatpak` (necessária para `coruja-spawner` executar `coruja-magpie-glibc` no host).
   - *Nota para revisão Flathub:* como o monitor lê processos/hardware do host via daemon `coruja-magpie-glibc` no host (`flatpak-spawn --host`), a justificativa de `--talk-name=org.freedesktop.Flatpak` deve ser explicada na descrição do PR no `flathub/flathub`.
