@@ -263,7 +263,7 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::MissionCenterWindow)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/window.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/window.ui")]
     pub struct MissionCenterWindow {
         #[template_child]
         pub breakpoint: TemplateChild<adw::Breakpoint>,
@@ -289,6 +289,10 @@ mod imp {
         pub toggle_sidebar_button: TemplateChild<gtk::ToggleButton>,
         #[template_child]
         pub sidebar_header: TemplateChild<adw::HeaderBar>,
+        #[template_child]
+        pub sidebar_title: TemplateChild<adw::WindowTitle>,
+        #[template_child]
+        pub toggle_sidebar_edit_mode_button: TemplateChild<gtk::ToggleButton>,
         #[template_child]
         pub mini_mode_button: TemplateChild<gtk::ToggleButton>,
         #[template_child]
@@ -346,6 +350,7 @@ mod imp {
         pub stored_readings: RefCell<Option<Readings>>,
         pub is_refreshing_paused: Cell<bool>,
         pub(super) services_refresh_counter: Cell<u8>,
+        pub saved_normal_size: Cell<(i32, i32, bool)>,
     }
 
     impl Default for MissionCenterWindow {
@@ -363,6 +368,8 @@ mod imp {
                 sidebar_edit_mode_reset: TemplateChild::default(),
                 toggle_sidebar_button: TemplateChild::default(),
                 sidebar_header: TemplateChild::default(),
+                sidebar_title: TemplateChild::default(),
+                toggle_sidebar_edit_mode_button: TemplateChild::default(),
                 mini_mode_button: TemplateChild::default(),
                 meter_graph_button: TemplateChild::default(),
                 meter_bar_button: TemplateChild::default(),
@@ -396,6 +403,7 @@ mod imp {
                 stored_readings: RefCell::new(None),
                 is_refreshing_paused: Cell::new(false),
                 services_refresh_counter: Cell::new(0),
+                saved_normal_size: Cell::new((1120, 700, false)),
             }
         }
     }
@@ -464,12 +472,13 @@ mod imp {
 
             self.obj().notify_info_button_visible();
             self.obj().notify_search_button_visible();
+            self.obj().sync_collection_flags();
 
             settings!()
                 .set_string("window-selected-page", &visible_child_name)
                 .unwrap_or_else(|_| {
                     g_critical!(
-                        "MissionCenter",
+                        "CorujaTaskMonitor",
                         "Failed to set window-selected-page setting"
                     );
                 });
@@ -563,7 +572,7 @@ mod imp {
                         }
                         _ => {
                             g_critical!(
-                                "MissionCenter",
+                                "CorujaTaskMonitor",
                                 "Invalid value for window-interface-style setting: {}",
                                 interface_style
                             );
@@ -659,7 +668,7 @@ mod imp {
                     .and_then(|a| a.downcast::<gio::SimpleAction>().ok())
                 else {
                     g_critical!(
-                        "MissionCenter",
+                        "CorujaTaskMonitor",
                         "Failed to get window-interface-style setting"
                     );
                     return;
@@ -923,24 +932,59 @@ mod imp {
                     };
                     let imp = window.imp();
                     if btn.is_active() {
+                        let was_max = window.is_maximized();
+                        let w = if was_max {
+                            settings!().int("window-width").max(960)
+                        } else {
+                            window.width().max(960)
+                        };
+                        let h = if was_max {
+                            settings!().int("window-height").max(620)
+                        } else {
+                            window.height().max(620)
+                        };
+                        imp.saved_normal_size.set((w, h, was_max));
+
+                        imp.toggle_sidebar_edit_mode_button.set_active(false);
+                        imp.toggle_sidebar_edit_mode_button.set_visible(false);
+                        imp.sidebar_title.set_visible(false);
                         imp.sidebar_header.set_show_end_title_buttons(true);
                         btn.set_label(&crate::i18n::i18n("Expand"));
                         imp.sidebar_view.set_hexpand(true);
                         imp.sidebar_sep.set_visible(false);
                         imp.window_content.set_visible(false);
-                        window.unmaximize();
-                        window.set_visible(false);
-                        window.set_default_size(290, 620);
-                        window.present();
+                        if was_max {
+                            window.unmaximize();
+                        }
+                        window.set_default_size(340, 620);
                     } else {
                         imp.sidebar_header.set_show_end_title_buttons(false);
+                        imp.sidebar_title.set_visible(true);
+                        imp.toggle_sidebar_edit_mode_button.set_visible(true);
                         btn.set_label(&crate::i18n::i18n("Mini"));
                         imp.sidebar_view.set_hexpand(false);
                         imp.sidebar_sep.set_visible(true);
                         imp.window_content.set_visible(true);
-                        window.set_visible(false);
-                        window.set_default_size(880, 560);
-                        window.present();
+                        let (w, h, was_max) = imp.saved_normal_size.get();
+                        let (cw, ch) =
+                            super::MissionCenterWindow::clamp_to_monitor(w.max(960), h.max(620));
+                        window.set_default_size(cw, ch);
+                        if was_max {
+                            window.maximize();
+                        }
+                    }
+                    window.sync_collection_flags();
+                }
+            });
+
+            self.sidebar.connect_row_activated({
+                let this = self.obj().downgrade();
+                move |_, _| {
+                    if let Some(window) = this.upgrade() {
+                        let imp = window.imp();
+                        if !imp.performance_page_active.get() {
+                            imp.stack.set_visible_child_name("performance-page");
+                        }
                     }
                 }
             });
@@ -1087,7 +1131,7 @@ impl MissionCenterWindow {
                 }
                 Err(e) => {
                     g_critical!(
-                        "MissionCenter",
+                        "CorujaTaskMonitor",
                         "Failed to get sys_info from MissionCenterApplication: {}",
                         e
                     );
@@ -1097,7 +1141,7 @@ impl MissionCenterWindow {
             match app.window() {
                 None => {
                     g_critical!(
-                        "MissionCenter",
+                        "CorujaTaskMonitor",
                         "Failed to get window from MissionCenterApplication",
                     );
                 }
@@ -1118,12 +1162,7 @@ impl MissionCenterWindow {
 
     #[inline]
     fn get_current_timestamp() -> u128 {
-        use std::time::{SystemTime, UNIX_EPOCH};
-
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("System time before Unix epoch")
-            .as_micros()
+        glib::monotonic_time() as u128
     }
 
     pub fn setup_animations(&self) {
@@ -1134,6 +1173,10 @@ impl MissionCenterWindow {
                 let Some(this) = this.upgrade() else {
                     return ControlFlow::Continue;
                 };
+
+                if !this.is_mapped() || this.reduced_activity() {
+                    return ControlFlow::Continue;
+                }
 
                 this.update_animations(AnimationFrame {
                     progress: ((Self::get_current_timestamp()
@@ -1158,7 +1201,7 @@ impl MissionCenterWindow {
         let ok = imp.performance_page.set_initial_readings(&readings);
         if !ok {
             g_critical!(
-                "MissionCenter",
+                "CorujaTaskMonitor",
                 "Failed to set initial readings for performance page"
             );
         }
@@ -1215,7 +1258,7 @@ impl MissionCenterWindow {
             sys_info.continue_reading();
         } else {
             g_critical!(
-                "MissionCenter",
+                "CorujaTaskMonitor",
                 "Failed to get sys_info from MissionCenterApplication"
             );
         }
@@ -1226,7 +1269,7 @@ impl MissionCenterWindow {
                 .set_boolean("first-time-running", false)
                 .unwrap_or_else(|_| {
                     g_critical!(
-                        "MissionCenter::Application",
+                        "CorujaTaskMonitor::Application",
                         "Failed to save first-time-running setting"
                     )
                 })
@@ -1268,16 +1311,44 @@ impl MissionCenterWindow {
         self.is_suspended() && !self.is_active()
     }
 
+    pub fn clamp_to_monitor(w: i32, h: i32) -> (i32, i32) {
+        if let Some(display) = gtk::gdk::Display::default() {
+            if let Some(monitor) = display
+                .monitors()
+                .item(0)
+                .and_then(|obj| obj.downcast::<gtk::gdk::Monitor>().ok())
+            {
+                let geom = monitor.geometry();
+                let max_w = ((geom.width() as f64) * 0.92).round() as i32;
+                let max_h = ((geom.height() as f64) * 0.90).round() as i32;
+                return (w.min(max_w).max(320), h.min(max_h).max(400));
+            }
+        }
+        (w.max(320), h.max(400))
+    }
+
+    pub fn sync_collection_flags(&self) {
+        let imp = self.imp();
+        let mini = imp.mini_mode_button.is_active();
+        let want_apps_procs =
+            !mini && (imp.apps_page_active.get() || imp.services_page_active.get());
+        let want_services = !mini && imp.services_page_active.get();
+
+        if let Ok(sys_info) = app!().sys_info() {
+            sys_info.set_collection_flags(want_apps_procs, want_services);
+        }
+    }
+
     pub fn sync_reduced_activity(&self) {
         let reduced = self.reduced_activity();
 
-        g_debug!("MissionCenter", "Reduced activity: {}", reduced);
+        g_debug!("CorujaTaskMonitor", "Reduced activity: {}", reduced);
 
         match app!().sys_info() {
             Ok(sys_info) => sys_info.set_reduced_activity(reduced),
             Err(e) => {
                 g_critical!(
-                    "MissionCenter",
+                    "CorujaTaskMonitor",
                     "Failed to get sys_info from MissionCenterApplication: {}",
                     e
                 );
@@ -1309,7 +1380,7 @@ impl MissionCenterWindow {
         let this = self.imp();
 
         g_debug!(
-            "MissionCenter",
+            "CorujaTaskMonitor",
             "Updating with {} animation ticks",
             ticks.progress
         );

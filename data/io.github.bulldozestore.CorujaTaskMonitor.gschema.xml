@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<schemalist gettext-domain="missioncenter">
+<schemalist gettext-domain="coruja-task-monitor">
     <enum id="org.gtk.SortType">
         <value nick="Ascending" value="0"/>
         <value nick="Descending" value="1"/>
         <value nick="None" value="255"/>
     </enum>
 
-    <enum id="io.missioncenter.AppsPageViewColumn">
+    <enum id="io.github.bulldozestore.CorujaTaskMonitor.AppsPageViewColumn">
         <value nick="Name" value="0"/>
         <value nick="Pid" value="1"/>
         <value nick="Cpu" value="2"/>
@@ -19,7 +19,7 @@
         <value nick="None" value="255"/>
     </enum>
 
-    <enum id="io.missioncenter.InterfaceStyle">
+    <enum id="io.github.bulldozestore.CorujaTaskMonitor.InterfaceStyle">
         <!-- ADW_COLOR_SCHEME_DFEAULT -->
         <value nick="system" value="0"/>
         <!-- ADW_COLOR_SCHEME_FORCE_LIGHT -->
@@ -28,13 +28,13 @@
         <value nick="dark" value="4"/>
     </enum>
 
-    <schema id="io.missioncenter.MissionCenter" path="/io/missioncenter/MissionCenter/">
+    <schema id="io.github.bulldozestore.CorujaTaskMonitor" path="/io/github/bulldozestore/CorujaTaskMonitor/">
         <key name="window-width" type="i">
-            <default>600</default>
+            <default>1120</default>
         </key>
 
         <key name="window-height" type="i">
-            <default>400</default>
+            <default>700</default>
         </key>
 
         <key name="is-maximized" type="b">
@@ -46,7 +46,7 @@
             <summary>Which page is shown on application startup</summary>
         </key>
 
-        <key name="window-interface-style" enum="io.missioncenter.InterfaceStyle">
+        <key name="window-interface-style" enum="io.github.bulldozestore.CorujaTaskMonitor.InterfaceStyle">
             <default>"system"</default>
             <summary>Interface Style</summary>
             <description>If light or dark interface style should be used</description>
@@ -308,8 +308,8 @@
         </key>
 
         <key name="first-time-running" type="b">
-            <default>true</default>
-            <summary>If it's your first time running Mission Center</summary>
+            <default>false</default>
+            <summary>Show first-run additional setup dialog</summary>
         </key>
     </schema>
 </schemalist>

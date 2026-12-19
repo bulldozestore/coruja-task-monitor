@@ -173,11 +173,15 @@ mod imp {
                     let Some(expander) = expander.upgrade() else {
                         return;
                     };
-                    expander.set_hide_expander(children.n_items() == 0);
+                    expander.set_hide_expander(
+                        !crate::table_view::is_tree_view() || children.n_items() == 0,
+                    );
                 }
             });
             self.sig_children_changed.set(Some(sig_children_changed));
-            expander.set_hide_expander(model.children().n_items() == 0);
+            expander.set_hide_expander(
+                !crate::table_view::is_tree_view() || model.children().n_items() == 0,
+            );
         }
 
         fn apply_icon(&self, model: &RowModel) -> IconApply {

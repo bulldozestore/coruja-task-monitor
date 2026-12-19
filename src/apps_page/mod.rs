@@ -43,7 +43,7 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/apps_page/page.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/apps_page/page.ui")]
     pub struct AppsPage {
         #[template_child]
         pub h1: TemplateChild<gtk::Label>,
@@ -169,7 +169,7 @@ mod imp {
                         .and_then(|model| model.downcast::<gtk::SingleSelection>().ok())
                     else {
                         g_critical!(
-                            "MissionCenter::AppsPage",
+                            "CorujaTaskMonitor::AppsPage",
                             "Failed to get model for `collapse-all` action"
                         );
                         return;
@@ -209,6 +209,7 @@ mod imp {
                 .insert_action_group("apps-page", Some(&page_actions));
 
             let process_actions = gio::SimpleActionGroup::new();
+            process_actions.add_action(&actions::action_end(&self.table_view));
             process_actions.add_action(&actions::action_stop(&self.table_view));
             process_actions.add_action(&actions::action_force_stop(&self.table_view));
             process_actions.add_action(&actions::action_suspend(&self.table_view));

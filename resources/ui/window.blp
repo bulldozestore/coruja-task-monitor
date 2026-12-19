@@ -21,10 +21,10 @@ using Gtk 4.0;
 using Adw 1;
 
 template $MissionCenterWindow: Adw.ApplicationWindow {
-    width-request: 280;
+    width-request: 320;
     height-request: 400;
-    default-width: 880;
-    default-height: 560;
+    default-width: 1120;
+    default-height: 700;
     title: "Coruja Task Monitor";
     summary-mode: bind performance_page.summary-mode;
     collapse-threshold: 550;
@@ -60,7 +60,7 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                     }
                 }
 
-                title-widget: Adw.WindowTitle {
+                title-widget: Adw.WindowTitle sidebar_title {
                     title: "Coruja";
                 };
 
@@ -163,7 +163,7 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
 
                         child: Adw.ViewSwitcher header_tabs {
                             halign: center;
-                            policy: wide;
+                            policy: auto;
                             stack: stack;
                         };
                     }
@@ -278,7 +278,7 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                         ]
                     }
 
-                    LinkButton {
+                    LinkButton support_button {
                         label: _("♥ Support");
                         uri: "https://corujataskmonitor.pages.dev";
                         tooltip-text: _("Support Coruja Task Monitor");
@@ -286,6 +286,7 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                         styles [
                             "caption",
                             "pill",
+                            "coruja-support-pill",
                         ]
                     }
                 }

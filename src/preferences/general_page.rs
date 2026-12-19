@@ -34,10 +34,14 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate, Default)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/preferences/general_page.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/preferences/general_page.ui"
+    )]
     pub struct PreferencesGeneralPage {
         #[template_child]
         pub update_interval: TemplateChild<SpinRow>,
+        #[template_child]
+        pub open_setup_button: TemplateChild<gtk::Button>,
     }
 
     impl PreferencesGeneralPage {
@@ -52,13 +56,13 @@ mod imp {
                     .is_err()
                 {
                     g_critical!(
-                        "MissionCenter::Preferences",
+                        "CorujaTaskMonitor::Preferences",
                         "Failed to set update interval setting",
                     );
                 }
             } else {
                 g_critical!(
-                    "MissionCenter::Preferences",
+                    "CorujaTaskMonitor::Preferences",
                     "Update interval out of bounds",
                 );
             }
@@ -95,6 +99,10 @@ mod imp {
                         }
                     }
                 });
+
+            self.open_setup_button.connect_clicked(|_| {
+                crate::app!().show_first_run_dialog();
+            });
         }
     }
 
