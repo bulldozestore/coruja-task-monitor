@@ -72,7 +72,7 @@ fn flatpak_app_path() -> &'static str {
             let section = match ini.section(Some("Instance")) {
                 None => {
                     g_warning!(
-                        "MissionCenter::SysInfo",
+                        "CorujaTaskMonitor::SysInfo",
                         "Unable to find `Instance` section in `/.flatpak-info`"
                     );
                     return "".to_owned();
@@ -83,7 +83,7 @@ fn flatpak_app_path() -> &'static str {
             match section.get("app-path") {
                 None => {
                     g_warning!(
-                        "MissionCenter::SysInfo",
+                        "CorujaTaskMonitor::SysInfo",
                         "Unable to find `app-path` key in `Instance` section of `/.flatpak-info`"
                     );
                     "".to_owned()
@@ -96,6 +96,7 @@ fn flatpak_app_path() -> &'static str {
 
 enum Message {
     ContinueReading,
+    WakeUp,
     UpdateCoreCountAffectsPercentages(bool),
     TerminateProcesses(Vec<Pid>),
     KillProcesses(Vec<Pid>),
@@ -133,7 +134,7 @@ fn send_response(request_id: RequestId, response: Response) {
         match callback {
             Some(callback) => callback(response),
             None => g_warning!(
-                "MissionCenter::SysInfo",
+                "CorujaTaskMonitor::SysInfo",
                 "Received a response for unknown request {request_id}"
             ),
         }
@@ -145,7 +146,7 @@ const NO_RESPONSE: &str = "No response from the gatherer";
 fn fallback<T>(request: &str, response: Response, default: T) -> T {
     if !matches!(response, Response::Unavailable) {
         g_critical!(
-            "MissionCenter::SysInfo",
+            "CorujaTaskMonitor::SysInfo",
             "Error receiving {request} response. Wrong type"
         );
     }
@@ -212,6 +213,8 @@ impl Readings {
 pub struct MagpieClient {
     speed: Arc<AtomicU64>,
     reduced_activity: Arc<AtomicBool>,
+    collect_apps_processes: Arc<AtomicBool>,
+    collect_services: Arc<AtomicBool>,
 
     refresh_thread: Option<std::thread::JoinHandle<()>>,
     refresh_thread_running: Arc<AtomicBool>,
@@ -241,6 +244,8 @@ impl Default for MagpieClient {
         Self {
             speed: Arc::new(0.into()),
             reduced_activity: Arc::new(false.into()),
+            collect_apps_processes: Arc::new(true.into()),
+            collect_services: Arc::new(true.into()),
 
             refresh_thread: None,
             refresh_thread_running: Arc::new(true.into()),
@@ -257,17 +262,23 @@ impl MagpieClient {
         ));
         let refresh_thread_running = Arc::new(AtomicBool::new(true));
         let reduced_activity = Arc::new(AtomicBool::new(false));
+        let collect_apps_processes = Arc::new(AtomicBool::new(true));
+        let collect_services = Arc::new(AtomicBool::new(true));
 
         let s = speed.clone();
         let run = refresh_thread_running.clone();
         let reduced = reduced_activity.clone();
+        let cap = collect_apps_processes.clone();
+        let cs = collect_services.clone();
 
         let (tx, rx) = mpsc::channel::<Message>();
         Self {
             speed,
             reduced_activity,
+            collect_apps_processes,
+            collect_services,
             refresh_thread: Some(std::thread::spawn(move || {
-                Self::gather_and_proxy(rx, run, s, reduced);
+                Self::gather_and_proxy(rx, run, s, reduced, cap, cs);
             })),
             refresh_thread_running,
             sender: tx,
@@ -283,6 +294,18 @@ impl MagpieClient {
             .store(reduced, atomic::Ordering::Release);
     }
 
+    pub fn set_collection_flags(&self, apps_processes: bool, services: bool) {
+        let prev_apps = self
+            .collect_apps_processes
+            .swap(apps_processes, atomic::Ordering::Release);
+        let prev_svc = self
+            .collect_services
+            .swap(services, atomic::Ordering::Release);
+        if (!prev_apps && apps_processes) || (!prev_svc && services) {
+            let _ = self.sender.send(Message::WakeUp);
+        }
+    }
+
     pub fn set_core_count_affects_percentages(&self, show: bool) {
         match self
             .sender
@@ -290,7 +313,7 @@ impl MagpieClient {
         {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending UpdateCoreCountAffectsPercentages to Gatherer: {e}"
                 );
             }
@@ -302,7 +325,7 @@ impl MagpieClient {
         match self.sender.send(Message::ContinueReading) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending ContinueReading to gatherer: {}",
                     e
                 );
@@ -320,7 +343,7 @@ impl MagpieClient {
         match self.sender.send(Message::TerminateProcesses(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending TerminateProcesses to gatherer: {e}",
                 );
             }
@@ -337,7 +360,7 @@ impl MagpieClient {
         match self.sender.send(Message::KillProcesses(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending KillProcesses to gatherer: {e}",
                 );
             }
@@ -354,7 +377,7 @@ impl MagpieClient {
         match self.sender.send(Message::InterruptProcesses(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending InterruptProcesses to gatherer: {e}",
                 );
             }
@@ -371,7 +394,7 @@ impl MagpieClient {
         match self.sender.send(Message::User1Processes(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending User1Processes to gatherer: {e}",
                 );
             }
@@ -388,7 +411,7 @@ impl MagpieClient {
         match self.sender.send(Message::User2Processes(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending User2Processes to gatherer: {e}",
                 );
             }
@@ -405,7 +428,7 @@ impl MagpieClient {
         match self.sender.send(Message::HangupProcesses(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending HangupProcesses to gatherer: {e}",
                 );
             }
@@ -422,7 +445,7 @@ impl MagpieClient {
         match self.sender.send(Message::ContinueProcesses(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending ContinueProcesses to gatherer: {e}",
                 );
             }
@@ -439,7 +462,7 @@ impl MagpieClient {
         match self.sender.send(Message::SuspendProcesses(pids)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending SuspendProcesses to gatherer: {e}",
                 );
             }
@@ -464,7 +487,7 @@ impl MagpieClient {
 
         if let Err(e) = self.sender.send(message(request_id)) {
             g_critical!(
-                "MissionCenter::SysInfo",
+                "CorujaTaskMonitor::SysInfo",
                 "Error sending {name} to gatherer: {e}"
             );
             send_response(request_id, Response::Unavailable);
@@ -494,7 +517,7 @@ impl MagpieClient {
         match self.sender.send(Message::StartService(service_id)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending StartService({sid}) to gatherer: {e}",
                 );
             }
@@ -507,7 +530,7 @@ impl MagpieClient {
         match self.sender.send(Message::StopService(service_id)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending StopService({sid}) to gatherer: {e}",
                 );
             }
@@ -520,7 +543,7 @@ impl MagpieClient {
         match self.sender.send(Message::RestartService(service_id)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending RestartService({sid}) to gatherer: {e}",
                 );
             }
@@ -533,7 +556,7 @@ impl MagpieClient {
         match self.sender.send(Message::EnableService(service_id)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending EnableService({sid}) to gatherer: {e}",
                 );
             }
@@ -546,7 +569,7 @@ impl MagpieClient {
         match self.sender.send(Message::DisableService(service_id)) {
             Err(e) => {
                 g_critical!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Error sending DisableService({sid}) to gatherer: {e}",
                 );
             }
@@ -607,7 +630,7 @@ impl MagpieClient {
     pub fn setup_script_run(&self, revert: bool) -> Result<(), String> {
         self.sender.send(Message::ScriptRun(revert)).map_err(|e| {
             g_critical!(
-                "MissionCenter::Application",
+                "CorujaTaskMonitor::Application",
                 "Error sending ScriptRun to gatherer: {e}",
             );
             "Error sending ScriptRun to gatherer".to_string()
@@ -659,9 +682,10 @@ impl MagpieClient {
 
     fn handle_message(magpie: &Client, message: Message, pending_script: &mut Option<bool>) {
         match message {
+            Message::WakeUp => {}
             Message::ContinueReading => {
                 g_warning!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Received ContinueReading message while not reading"
                 );
             }
@@ -730,7 +754,7 @@ impl MagpieClient {
             }
             Message::ScriptRun(revert) if pending_script.is_some() => {
                 g_warning!(
-                    "MissionCenter::SysInfo",
+                    "CorujaTaskMonitor::SysInfo",
                     "Ignoring setup script request (revert: {revert}), a run is pending"
                 );
             }
@@ -756,6 +780,8 @@ impl MagpieClient {
         running: Arc<AtomicBool>,
         speed: Arc<AtomicU64>,
         reduced_activity: Arc<AtomicBool>,
+        collect_apps_processes: Arc<AtomicBool>,
+        collect_services: Arc<AtomicBool>,
     ) {
         let magpie = Client::new();
         magpie.start();
@@ -822,7 +848,7 @@ impl MagpieClient {
                 Ok(message) => Self::handle_message(&magpie, message, &mut pending_script),
                 Err(_) => {
                     g_warning!(
-                        "MissionCenter::SysInfo",
+                        "CorujaTaskMonitor::SysInfo",
                         "No more messages in the buffer and channel closed",
                     );
                     return;
@@ -834,12 +860,15 @@ impl MagpieClient {
             let loop_start = std::time::Instant::now();
 
             let reduced = reduced_activity.load(atomic::Ordering::Acquire);
+            let want_apps_procs =
+                !reduced && collect_apps_processes.load(atomic::Ordering::Acquire);
+            let want_services = !reduced && collect_services.load(atomic::Ordering::Acquire);
 
-            if !reduced {
+            if want_apps_procs {
                 let timer = std::time::Instant::now();
                 (readings.running_processes, readings.network_stats_error) = magpie.processes();
                 g_debug!(
-                    "MissionCenter::Perf",
+                    "CorujaTaskMonitor::Perf",
                     "Process load load took: {:?}",
                     timer.elapsed()
                 );
@@ -847,7 +876,7 @@ impl MagpieClient {
                 let timer = std::time::Instant::now();
                 readings.running_apps = magpie.apps();
                 g_debug!(
-                    "MissionCenter::Perf",
+                    "CorujaTaskMonitor::Perf",
                     "Running apps load took: {:?}",
                     timer.elapsed(),
                 );
@@ -856,7 +885,7 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.disks_info = magpie.disks_info();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "Disks info load took: {:?}",
                 timer.elapsed()
             );
@@ -864,7 +893,7 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.gpus = magpie.gpus();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "GPU info load took: {:?}",
                 timer.elapsed()
             );
@@ -872,7 +901,7 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.cpu = magpie.cpu();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "CPU info load took: {:?}",
                 timer.elapsed()
             );
@@ -880,7 +909,7 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.mem_info = magpie.memory();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "Memory info load took: {:?}",
                 timer.elapsed()
             );
@@ -888,7 +917,7 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.network_connections = magpie.network_connections();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "Network devices info load took: {:?}",
                 timer.elapsed()
             );
@@ -896,7 +925,7 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.fans = magpie.fans_info();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "Fans info load took: {:?}",
                 timer.elapsed()
             );
@@ -904,7 +933,7 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.npus = magpie.npus_info();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "NPUs info load took: {:?}",
                 timer.elapsed()
             );
@@ -912,16 +941,16 @@ impl MagpieClient {
             let timer = std::time::Instant::now();
             readings.batteries = magpie.batteries_info();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "Batteries info load took: {:?}",
                 timer.elapsed()
             );
 
-            if !reduced {
+            if want_services {
                 let timer = std::time::Instant::now();
                 readings.user_services = magpie.user_services();
                 g_debug!(
-                    "MissionCenter::Perf",
+                    "CorujaTaskMonitor::Perf",
                     "User services load took: {:?}",
                     timer.elapsed()
                 );
@@ -929,11 +958,13 @@ impl MagpieClient {
                 let timer = std::time::Instant::now();
                 readings.system_services = magpie.system_services();
                 g_debug!(
-                    "MissionCenter::Perf",
+                    "CorujaTaskMonitor::Perf",
                     "System services load took: {:?}",
                     timer.elapsed()
                 );
+            }
 
+            if want_apps_procs {
                 let missing_icons: Vec<String> = readings
                     .running_apps
                     .keys()
@@ -979,7 +1010,7 @@ impl MagpieClient {
                     network_stats_error: std::mem::take(&mut readings.network_stats_error),
                     user_services: std::mem::take(&mut readings.user_services),
                     system_services: std::mem::take(&mut readings.system_services),
-                    includes_app_data: !reduced,
+                    includes_app_data: want_apps_procs || want_services,
                 };
 
                 move || {
@@ -988,17 +1019,17 @@ impl MagpieClient {
                     let timer = std::time::Instant::now();
                     if !app.refresh_readings(&mut new_readings) {
                         g_critical!(
-                            "MissionCenter::SysInfo",
+                            "CorujaTaskMonitor::SysInfo",
                             "Readings were not completely refreshed, stale readings will be displayed"
                         );
                     }
                     g_debug!(
-                        "MissionCenter::Perf",
+                        "CorujaTaskMonitor::Perf",
                         "UI refresh took: {:?}",
                         timer.elapsed()
                     );
                     g_debug!(
-                        "MissionCenter::SysInfo",
+                        "CorujaTaskMonitor::SysInfo",
                         "Refreshed readings in {:?}",
                         now.elapsed()
                     );
@@ -1041,7 +1072,7 @@ impl MagpieClient {
 
             let elapsed_since_start = loop_start.elapsed();
             g_debug!(
-                "MissionCenter::Perf",
+                "CorujaTaskMonitor::Perf",
                 "Full read-publish cycle took {elapsed_since_start:?}",
             );
         }

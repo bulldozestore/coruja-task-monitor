@@ -66,7 +66,7 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::PerformancePageGpu)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/gpu.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/gpu.ui")]
     pub struct PerformancePageGpu {
         #[template_child]
         pub gpu_id: TemplateChild<gtk::Label>,
@@ -706,8 +706,8 @@ mod imp {
 
         fn update_utilization(&self, gpu: &Gpu) {
             let overall_usage = gpu.utilization_percent.unwrap_or_else(|| {
-                g_warning!(
-                    "MissionCenter::PerformancePage",
+                g_debug!(
+                    "CorujaTaskMonitor::PerformancePage",
                     "GPU '{}' utilization data is missing",
                     gpu.id
                 );
@@ -1045,7 +1045,7 @@ mod imp {
                 .set_int("performance-page-gpu-graph-middle", num)
                 .unwrap_or_else(|_| {
                     g_critical!(
-                        "MissionCenter::PerformancePage",
+                        "CorujaTaskMonitor::PerformancePage",
                         "Failed to save middle gpu graph state"
                     );
                 });
@@ -1056,7 +1056,7 @@ mod imp {
                 .set_int("performance-page-gpu-graph-bottom", num)
                 .unwrap_or_else(|_| {
                     g_critical!(
-                        "MissionCenter::PerformancePage",
+                        "CorujaTaskMonitor::PerformancePage",
                         "Failed to save bottom gpu graph state"
                     );
                 });
