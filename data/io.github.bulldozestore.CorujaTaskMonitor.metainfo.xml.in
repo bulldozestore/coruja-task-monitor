@@ -102,7 +102,7 @@
     </screenshots>
 
     <content_rating type="oars-1.1"/>
-    <translation type="gettext">missioncenter</translation>
+    <translation type="gettext">coruja-task-monitor</translation>
     <launchable type="desktop-id">io.github.bulldozestore.CorujaTaskMonitor.desktop</launchable>
 
     <releases>

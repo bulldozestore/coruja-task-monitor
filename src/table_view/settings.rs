@@ -64,11 +64,19 @@ pub fn configure(table_view: &TableView) {
         Ordering::Relaxed,
     );
 
-    settings.connect_changed(Some("apps-services-tree-view"), move |settings, _| {
-        TREE_VIEW.store(
-            settings.boolean("apps-services-tree-view"),
-            Ordering::Relaxed,
-        );
+    settings.connect_changed(Some("apps-services-tree-view"), {
+        let table_view = table_view.downgrade();
+        move |settings, _| {
+            TREE_VIEW.store(
+                settings.boolean("apps-services-tree-view"),
+                Ordering::Relaxed,
+            );
+            if let Some(table_view) = table_view.upgrade() {
+                if let Some(row_sorter) = table_view.imp().row_sorter.get() {
+                    row_sorter.changed(gtk::SorterChange::Different);
+                }
+            }
+        }
     });
 
     HIDE_ZEROES.store(
@@ -91,7 +99,7 @@ pub fn is_hide_zeroes_active() -> bool {
 }
 
 pub fn is_tree_view() -> bool {
-    false
+    TREE_VIEW.load(Ordering::Relaxed)
 }
 
 fn merged_stats_enabled(settings: &gio::Settings) -> bool {

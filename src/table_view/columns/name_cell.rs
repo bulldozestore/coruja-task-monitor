@@ -209,6 +209,14 @@ mod imp {
 
         pub fn unbind(&self) {
             self.expander.replace(glib::WeakRef::default());
+            self.icon.clear();
+            self.name.set_label("");
+            self.name.remove_css_class("heading");
+            self.background_icon.set_visible(false);
+            let this = self.obj();
+            this.set_margin_start(0);
+            this.set_margin_top(0);
+            this.set_margin_bottom(0);
 
             if let Some(sig_id) = self.sig_scale_factor.take() {
                 self.icon.disconnect(sig_id);

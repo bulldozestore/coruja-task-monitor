@@ -1284,35 +1284,36 @@ impl MissionCenterWindow {
         self.is_suspended() && !self.is_active()
     }
 
-    pub fn normal_min_size() -> (i32, i32) {
-        if let Some(display) = gtk::gdk::Display::default() {
-            if let Some(monitor) = display
+    fn monitor_geometry() -> Option<gtk::gdk::Rectangle> {
+        let display = gtk::gdk::Display::default()?;
+        let active_monitor = app!()
+            .window()
+            .and_then(|w| w.surface())
+            .and_then(|s| display.monitor_at_surface(&s));
+        let monitor = active_monitor.or_else(|| {
+            display
                 .monitors()
                 .item(0)
                 .and_then(|obj| obj.downcast::<gtk::gdk::Monitor>().ok())
-            {
-                let geom = monitor.geometry();
-                let max_w = ((geom.width() as f64) * 0.92).round() as i32;
-                let max_h = ((geom.height() as f64) * 0.90).round() as i32;
-                return (1020.min(max_w).max(320), 580.min(max_h).max(400));
-            }
+        })?;
+        Some(monitor.geometry())
+    }
+
+    pub fn normal_min_size() -> (i32, i32) {
+        if let Some(geom) = Self::monitor_geometry() {
+            let max_w = ((geom.width() as f64) * 0.92).round() as i32;
+            let max_h = ((geom.height() as f64) * 0.90).round() as i32;
+            return (1020.min(max_w).max(320), 580.min(max_h).max(400));
         }
         (1020, 580)
     }
 
     pub fn clamp_to_monitor(w: i32, h: i32) -> (i32, i32) {
         let (min_w, min_h) = Self::normal_min_size();
-        if let Some(display) = gtk::gdk::Display::default() {
-            if let Some(monitor) = display
-                .monitors()
-                .item(0)
-                .and_then(|obj| obj.downcast::<gtk::gdk::Monitor>().ok())
-            {
-                let geom = monitor.geometry();
-                let max_w = ((geom.width() as f64) * 0.92).round() as i32;
-                let max_h = ((geom.height() as f64) * 0.90).round() as i32;
-                return (w.min(max_w).max(min_w), h.min(max_h).max(min_h));
-            }
+        if let Some(geom) = Self::monitor_geometry() {
+            let max_w = ((geom.width() as f64) * 0.92).round() as i32;
+            let max_h = ((geom.height() as f64) * 0.90).round() as i32;
+            return (w.min(max_w).max(min_w), h.min(max_h).max(min_h));
         }
         (w.max(min_w), h.max(min_h))
     }

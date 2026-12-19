@@ -216,12 +216,14 @@ fn magpie_command(socket_addr: &str) -> std::process::Command {
         if is_flatpak() {
             let flatpak_app_path = flatpak_app_path();
 
-            let cmd_glibc_status = cmd_flatpak_host!(&format!(
-                "{}/bin/coruja-magpie-glibc --test",
-                flatpak_app_path
-            ))
-            .status()
-            .is_ok_and(|exit_status| exit_status.success());
+            let mut cmd_glibc = std::process::Command::new("/usr/bin/flatpak-spawn");
+            cmd_glibc
+                .arg("--host")
+                .arg(format!("{}/bin/coruja-magpie-glibc", flatpak_app_path))
+                .arg("--test");
+            let cmd_glibc_status = cmd_glibc
+                .status()
+                .is_ok_and(|exit_status| exit_status.success());
             if cmd_glibc_status {
                 let exe_glibc = format!("{}/bin/coruja-magpie-glibc", flatpak_app_path);
                 g_debug!(
@@ -232,12 +234,14 @@ fn magpie_command(socket_addr: &str) -> std::process::Command {
                 return exe_glibc;
             }
 
-            let cmd_musl_status = cmd_flatpak_host!(&format!(
-                "{}/bin/coruja-magpie-musl --test",
-                flatpak_app_path
-            ))
-            .status()
-            .is_ok_and(|exit_status| exit_status.success());
+            let mut cmd_musl = std::process::Command::new("/usr/bin/flatpak-spawn");
+            cmd_musl
+                .arg("--host")
+                .arg(format!("{}/bin/coruja-magpie-musl", flatpak_app_path))
+                .arg("--test");
+            let cmd_musl_status = cmd_musl
+                .status()
+                .is_ok_and(|exit_status| exit_status.success());
             if cmd_musl_status {
                 let exe_musl = format!("{}/bin/coruja-magpie-musl", flatpak_app_path);
                 g_debug!(
@@ -891,7 +895,9 @@ impl Client {
             |_: Empty| { () }
         );
 
-        let Some(result) = result else { return Ok(()) };
+        let Some(result) = result else {
+            return Err(ErrorEjectFailed::default());
+        };
         match result {
             Ok(()) => Ok(()),
             Err(e) => match e.error {
@@ -901,7 +907,7 @@ impl Client {
                         "CorujaTaskMonitor::Gatherer",
                         "Unexpected error response: {e:?}"
                     );
-                    Ok(())
+                    Err(ErrorEjectFailed::default())
                 }
             },
         }

@@ -411,7 +411,7 @@ impl MissionCenterApplication {
 
         g_message!(
             "CorujaTaskMonitor::Application",
-            "Starting Mission Center v{}",
+            "Starting Coruja Task Monitor v{}",
             VERSION
         );
 

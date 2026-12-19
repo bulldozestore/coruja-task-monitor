@@ -544,14 +544,13 @@ fn stoppable_pids(
     primary_processes: &HashSet<u32>,
     process_map: &HashMap<u32, Process>,
 ) -> Vec<u32> {
-    primary_processes
-        .iter()
-        .filter_map(|pid| {
-            process_map
-                .get(pid)
-                .and_then(|process| find_stoppable_process(process, process_map))
-        })
-        .collect()
+    let mut pids = Vec::new();
+    for pid in primary_processes {
+        if let Some(process) = process_map.get(pid) {
+            collect_stoppable_processes(process, process_map, &mut pids);
+        }
+    }
+    pids
 }
 
 fn app_command_line(main_pids: &[u32], process_map: &HashMap<u32, Process>) -> String {
@@ -564,21 +563,21 @@ fn app_command_line(main_pids: &[u32], process_map: &HashMap<u32, Process>) -> S
         .unwrap_or_default()
 }
 
-fn find_stoppable_process(process: &Process, process_map: &HashMap<u32, Process>) -> Option<u32> {
+fn collect_stoppable_processes(
+    process: &Process,
+    process_map: &HashMap<u32, Process>,
+    out: &mut Vec<u32>,
+) {
     if process.name != "bwrap" {
-        return Some(process.pid);
+        out.push(process.pid);
+        return;
     }
 
     for child in &process.children {
-        if let Some(stoppable) = process_map
-            .get(child)
-            .and_then(|process| find_stoppable_process(process, process_map))
-        {
-            return Some(stoppable);
+        if let Some(child_proc) = process_map.get(child) {
+            collect_stoppable_processes(child_proc, process_map, out);
         }
     }
-
-    None
 }
 
 pub(crate) fn collect_process_subtree(

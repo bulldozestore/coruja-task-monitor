@@ -226,11 +226,11 @@ impl Drop for MagpieClient {
     fn drop(&mut self) {
         self.refresh_thread_running
             .store(false, atomic::Ordering::Release);
+        // Drop the real sender before joining so `gather_and_proxy` unblocks from `rx.recv()`.
+        let _ = std::mem::replace(&mut self.sender, mpsc::channel::<Message>().0);
 
         if let Some(refresh_thread) = std::mem::take(&mut self.refresh_thread) {
-            refresh_thread
-                .join()
-                .expect("Unable to stop the refresh thread");
+            let _ = refresh_thread.join();
         }
 
         let _ = PENDING_RESPONSES.try_with(|pending| pending.borrow_mut().clear());
@@ -589,7 +589,7 @@ impl MagpieClient {
             move |response| {
                 done(match response {
                     Response::EjectResult(result) => result,
-                    response => fallback("EjectDisk", response, Ok(())),
+                    response => fallback("EjectDisk", response, Err(ErrorEjectFailed::default())),
                 })
             },
         );

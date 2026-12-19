@@ -79,6 +79,10 @@ pub fn list_item_factory() -> gtk::SignalListItemFactory {
         };
         expander.set_list_row(Some(&row));
 
+        let is_tree = crate::table_view::is_tree_view();
+        expander.set_hide_expander(!is_tree);
+        expander.set_indent_for_depth(is_tree);
+
         let Some(model) = expander
             .item()
             .and_then(|item| item.downcast::<RowModel>().ok())

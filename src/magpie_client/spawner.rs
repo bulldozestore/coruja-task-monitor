@@ -41,20 +41,26 @@ fn main() {
         prctl(PR_SET_PDEATHSIG, SIGUSR1);
     }
 
-    let mut child = std::process::Command::new("/usr/bin/flatpak-spawn")
+    let mut child = match std::process::Command::new("/usr/bin/flatpak-spawn")
         .arg("--watch-bus")
         .arg("--host")
         .args(std::env::args().skip(1))
         .stdout(std::process::Stdio::inherit())
         .stderr(std::process::Stdio::inherit())
         .spawn()
-        .unwrap();
+    {
+        Ok(child) => child,
+        Err(e) => {
+            eprintln!("Error spawning host process via flatpak-spawn: {}", e);
+            std::process::exit(1);
+        }
+    };
 
     while !TERMINATE_CHILD.load(Ordering::Relaxed) {
         match child.try_wait() {
             Ok(None) => {}
             Ok(Some(status)) => {
-                std::process::exit(status.code().unwrap());
+                std::process::exit(status.code().unwrap_or(1));
             }
             Err(e) => {
                 eprintln!("Error waiting for child process: {}", e);
@@ -65,5 +71,5 @@ fn main() {
         std::thread::sleep(Duration::from_millis(100));
     }
 
-    child.kill().unwrap();
+    let _ = child.kill();
 }
