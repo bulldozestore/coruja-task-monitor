@@ -26,7 +26,8 @@ const I18N = {
     cap_mini: "Modo Mini — Painel compacto com CPU, RAM, discos, rede e GPU.",
     dl_title: "Download e Instalação (Linux)",
     dl_flathub: "Canal principal de distribuição (submissão em preparação; instalação ficará disponível após aprovação oficial na Flathub).",
-    dl_gh: "Acompanhe versões publicadas, notas de lançamento e código-fonte oficial.",
+    dl_gh: "Baixe o pacote Flatpak oficial da release v1.2.0-coruja.1 ou acesse o código-fonte no GitHub.",
+    dl_flatpak_btn: "Baixar .flatpak (x86_64)",
     ver_title: "Histórico de Versões"
   },
   en: {
@@ -56,7 +57,8 @@ const I18N = {
     cap_mini: "Mini Mode — Compact panel for CPU, RAM, drives, network and GPU.",
     dl_title: "Download & Installation (Linux)",
     dl_flathub: "Primary distribution channel (submission in preparation; install command will be available after Flathub approval).",
-    dl_gh: "Follow published releases, release notes and official source code.",
+    dl_gh: "Download the official Flatpak bundle from release v1.2.0-coruja.1 or browse the source code on GitHub.",
+    dl_flatpak_btn: "Download .flatpak (x86_64)",
     ver_title: "Version History"
   },
   es: {
@@ -86,7 +88,8 @@ const I18N = {
     cap_mini: "Modo Mini — Panel compacto con CPU, RAM, discos, red y GPU.",
     dl_title: "Descarga e Instalación (Linux)",
     dl_flathub: "Canal principal de distribución (envío en preparación; la instalación estará disponible tras la aprobación oficial en Flathub).",
-    dl_gh: "Consulta versiones publicadas, notas de lanzamiento y código fuente oficial.",
+    dl_gh: "Descarga el paquete Flatpak oficial de la release v1.2.0-coruja.1 o consulta el código fuente en GitHub.",
+    dl_flatpak_btn: "Descargar .flatpak (x86_64)",
     ver_title: "Historial de Versiones"
   }
 };
