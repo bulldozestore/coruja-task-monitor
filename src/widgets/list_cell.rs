@@ -127,7 +127,7 @@ mod imp {
                                 Some(p) => (p.x() as f64, p.y() as f64, 1., 1.),
                                 None => {
                                     g_critical!(
-                                        "MissionCenter::ListCell",
+                                        "CorujaTaskMonitor::ListCell",
                                         "Failed to compute_point, context menu will not be anchored to mouse position"
                                     );
                                     (x, y, 1., 1.)
@@ -143,7 +143,7 @@ mod imp {
                                 ),
                                 None => {
                                     g_warning!(
-                                        "MissionCenter::ListCell",
+                                        "CorujaTaskMonitor::ListCell",
                                         "Failed to get bounds for row widget, popup will display in an arbitrary location"
                                     );
                                     (0., 0., 0., 0.)

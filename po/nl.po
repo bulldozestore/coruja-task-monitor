@@ -3389,3 +3389,6 @@ msgstr "_Afsluiten"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Steun het project met een donatie"

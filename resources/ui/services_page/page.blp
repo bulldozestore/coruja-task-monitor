@@ -49,65 +49,45 @@ template $ServicesPage : Box {
           spacing: 10;
 
           Box top_legend {
+            orientation: vertical;
+            spacing: 10;
             hexpand: true;
 
             Box {
-              orientation: vertical;
-              spacing: 5;
               hexpand: true;
-              halign: start;
-              valign: center;
+              spacing: 10;
 
-              Label h1 {
-                styles [
-                  "title-1",
-                ]
-
-                ellipsize: end;
-
+              Box {
+                orientation: vertical;
+                spacing: 4;
+                hexpand: true;
                 halign: start;
+                valign: center;
+
+                Label h1 {
+                  styles [
+                    "title-1",
+                  ]
+
+                  ellipsize: end;
+                  halign: start;
+                }
+
+                Label h2 {
+                  styles [
+                    "faint-text",
+                  ]
+
+                  ellipsize: end;
+                  halign: start;
+                  visible: bind template.collapsed inverted;
+                }
               }
-
-              Label h2 {
-                styles [
-                  "faint-text",
-                ]
-
-                ellipsize: end;
-
-                halign: start;
-                visible: bind template.collapsed inverted;
-              }
-            }
-
-            Box {
-              orientation: vertical;
-              spacing: 12;
-              halign: end;
 
               Box {
                 halign: end;
+                valign: center;
                 spacing: 5;
-
-                Button {
-                  margin-end: 5;
-
-                  action-name: "services-page.collapse-all";
-                  tooltip-text: _("Collapse all expanded services");
-
-                  child: Box {
-                    spacing: 5;
-
-                    Image {
-                      icon-name: "list-collapse-symbolic";
-                    }
-
-                    Label {
-                      label: _("Collapse All");
-                      visible: bind template.collapsed inverted;
-                    }
-                  };
-                }
 
                 $ProcessActionBar process_action_bar {
                   visible: false;
@@ -117,117 +97,134 @@ template $ServicesPage : Box {
                   visible: true;
                 }
               }
+            }
+
+            Box {
+              spacing: 6;
+              halign: end;
+
+              Button {
+                action-name: "services-page.collapse-all";
+                tooltip-text: _("Collapse all expanded services");
+
+                child: Box {
+                  spacing: 5;
+
+                  Image {
+                    icon-name: "list-collapse-symbolic";
+                  }
+
+                  Label {
+                    label: _("Collapse All");
+                    visible: bind template.collapsed inverted;
+                  }
+                };
+              }
 
               Box {
-                spacing: 5;
-                halign: end;
+                styles [
+                  "linked"
+                ]
 
-                Box {
-                  styles [
-                    "linked"
-                  ]
+                homogeneous: true;
 
-                  halign: end;
-                  homogeneous: true;
-
-                  ToggleButton toggle_running {
-                    name: "toggle_running";
-                    tooltip-text: _("Filter running processes");
-
-                    child: Box {
-                      hexpand: true;
-                      halign: center;
-                      spacing: 5;
-
-                      Image {
-                        icon-name: "service-running";
-                      }
-
-                      Label {
-                        label: _("Running");
-                        visible: bind template.collapsed inverted;
-                      }
-                    };
-                  }
-
-                  ToggleButton toggle_failed {
-                    name: "toggle_failed";
-                    tooltip-text: _("Filter failed processes");
-
-                    child: Box {
-                      hexpand: true;
-                      halign: center;
-                      spacing: 5;
-
-                      Image {
-                        icon-name: "service-failed";
-                      }
-
-                      Label {
-                        label: _("Failed");
-                        visible: bind template.collapsed inverted;
-                      }
-                    };
-                  }
-
-                  ToggleButton toggle_stopped {
-                    name: "toggle_stopped";
-                    tooltip-text: _("Filter stopped processes");
-
-                    child: Box {
-                      hexpand: true;
-                      halign: center;
-                      spacing: 5;
-
-                      Image {
-                        icon-name: "service-stopped";
-                      }
-
-                      Label {
-                        label: _("Stopped");
-                        visible: bind template.collapsed inverted;
-                      }
-                    };
-                  }
-
-                  ToggleButton toggle_disabled {
-                    name: "toggle_disabled";
-                    tooltip-text: _("Filter disabled processes");
-
-                    child: Box {
-                      hexpand: true;
-                      halign: center;
-                      spacing: 5;
-
-                      Image {
-                        icon-name: "service-disabled";
-                      }
-
-                      Label {
-                        label: _("Disabled");
-                        visible: bind template.collapsed inverted;
-                      }
-                    };
-                  }
-                }
-
-                Button {
-                  action-name: "services-page.remove-filters";
-                  tooltip-text: _("Remove all filters");
+                ToggleButton toggle_running {
+                  name: "toggle_running";
+                  tooltip-text: _("Filter running processes");
 
                   child: Box {
+                    hexpand: true;
+                    halign: center;
                     spacing: 5;
 
                     Image {
-                      icon-name: "edit-clear-all-symbolic";
+                      icon-name: "service-running";
                     }
 
                     Label {
-                      label: _("Remove Filters");
+                      label: _("Running");
                       visible: bind template.collapsed inverted;
                     }
                   };
                 }
+
+                ToggleButton toggle_failed {
+                  name: "toggle_failed";
+                  tooltip-text: _("Filter failed processes");
+
+                  child: Box {
+                    hexpand: true;
+                    halign: center;
+                    spacing: 5;
+
+                    Image {
+                      icon-name: "service-failed";
+                    }
+
+                    Label {
+                      label: _("Failed");
+                      visible: bind template.collapsed inverted;
+                    }
+                  };
+                }
+
+                ToggleButton toggle_stopped {
+                  name: "toggle_stopped";
+                  tooltip-text: _("Filter stopped processes");
+
+                  child: Box {
+                    hexpand: true;
+                    halign: center;
+                    spacing: 5;
+
+                    Image {
+                      icon-name: "service-stopped";
+                    }
+
+                    Label {
+                      label: _("Stopped");
+                      visible: bind template.collapsed inverted;
+                    }
+                  };
+                }
+
+                ToggleButton toggle_disabled {
+                  name: "toggle_disabled";
+                  tooltip-text: _("Filter disabled processes");
+
+                  child: Box {
+                    hexpand: true;
+                    halign: center;
+                    spacing: 5;
+
+                    Image {
+                      icon-name: "service-disabled";
+                    }
+
+                    Label {
+                      label: _("Disabled");
+                      visible: bind template.collapsed inverted;
+                    }
+                  };
+                }
+              }
+
+              Button {
+                action-name: "services-page.remove-filters";
+                tooltip-text: _("Remove all filters");
+
+                child: Box {
+                  spacing: 5;
+
+                  Image {
+                    icon-name: "edit-clear-all-symbolic";
+                  }
+
+                  Label {
+                    label: _("Remove Filters");
+                    visible: bind template.collapsed inverted;
+                  }
+                };
               }
             }
           }

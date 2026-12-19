@@ -43,7 +43,7 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate, Default)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/first_run_dialog.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/first_run_dialog.ui")]
     pub struct FirstRunDialog {
         #[template_child]
         pub close: TemplateChild<gtk::Button>,
@@ -126,7 +126,7 @@ impl FirstRunDialog {
 
         let Some(window) = app.window() else {
             g_critical!(
-                "MissionCenter::FirstRunDialog",
+                "CorujaTaskMonitor::FirstRunDialog",
                 "No active window, when trying to show the first run dialog"
             );
             return;
@@ -156,7 +156,7 @@ impl FirstRunDialog {
                         }
                         Err(e) => {
                             g_warning!(
-                                "MissionCenter::FirstRunDialog",
+                                "CorujaTaskMonitor::FirstRunDialog",
                                 "The setup script is unavailable: {e}"
                             );
                             dialog.show_notice(&i18n_f(

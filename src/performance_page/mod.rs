@@ -134,7 +134,7 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::PerformancePage)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/page.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/page.ui")]
     pub struct PerformancePage {
         #[template_child]
         pub breakpoint: TemplateChild<adw::Breakpoint>,
@@ -164,6 +164,7 @@ mod imp {
 
         pages: Cell<Vec<Pages>>,
         pub summary_graphs: Cell<HashMap<SummaryGraph, gtk::DragSource>>,
+        gpu_unavailable: RefCell<Option<(SummaryGraph, adw::StatusPage)>>,
 
         sidebar_rank: RefCell<HashMap<String, usize>>,
         rebuilding: Cell<bool>,
@@ -192,6 +193,7 @@ mod imp {
 
                 pages: Cell::new(Vec::new()),
                 summary_graphs: Cell::new(HashMap::new()),
+                gpu_unavailable: RefCell::new(None),
 
                 sidebar_rank: RefCell::new(HashMap::new()),
                 rebuilding: Cell::new(false),
@@ -237,17 +239,15 @@ mod imp {
         fn device_visible(&self, graph: &SummaryGraph) -> bool {
             let settings = settings!();
 
+            if graph.is_fixed_device() {
+                return true;
+            }
+
             let category_visible = match graph.device_type() {
-                DeviceType::Disk => settings.boolean("performance-show-disks"),
-                DeviceType::Network(group) => {
-                    settings.boolean("performance-show-network")
-                        && settings.boolean(group.settings_key())
-                }
-                DeviceType::Gpu => settings.boolean("performance-show-gpus"),
                 DeviceType::Npu => settings.boolean("performance-show-npus"),
                 DeviceType::Fan => settings.boolean("performance-show-fans"),
                 DeviceType::Battery => settings.boolean("performance-show-batteries"),
-                DeviceType::Cpu | DeviceType::Memory | DeviceType::Unspecified => true,
+                _ => true,
             };
 
             let overrides =
@@ -294,7 +294,7 @@ mod imp {
                 .set_string("performance-sidebar-order", &encoded)
                 .unwrap_or_else(|_| {
                     g_warning!(
-                        "MissionCenter::PerformancePage",
+                        "CorujaTaskMonitor::PerformancePage",
                         "Failed to set performance-sidebar-order setting"
                     );
                 });
@@ -379,7 +379,7 @@ mod imp {
                 Some(index) => index,
                 None => {
                     g_warning!(
-                        "MissionCenter::PerformancePage",
+                        "CorujaTaskMonitor::PerformancePage",
                         "Drop target {} is not in the saved sidebar order",
                         target
                     );
@@ -401,7 +401,7 @@ mod imp {
                         Some(child) => child,
                         None => {
                             g_critical!(
-                                "MissionCenter::PerformancePage",
+                                "CorujaTaskMonitor::PerformancePage",
                                 "Failed to get child of selected row"
                             );
 
@@ -430,7 +430,7 @@ mod imp {
                         .set_string("performance-selected-page", page_name)
                         .unwrap_or_else(|_| {
                             g_warning!(
-                                "MissionCenter::PerformancePage",
+                                "CorujaTaskMonitor::PerformancePage",
                                 "Failed to set performance-selected-page setting"
                             );
                         });
@@ -971,7 +971,7 @@ mod imp {
                 Some(row) => row,
                 None => {
                     g_critical!(
-                        "MissionCenter::PerformancePage",
+                        "CorujaTaskMonitor::PerformancePage",
                         "Sidebar row is missing for {}, it cannot be dragged",
                         graph.widget_name()
                     );
@@ -1492,6 +1492,45 @@ mod imp {
             }
 
             pages.push(Pages::Gpu(gpus));
+
+            if readings.gpus.is_empty() {
+                self.ensure_gpu_unavailable();
+            }
+        }
+
+        fn ensure_gpu_unavailable(&self) {
+            if self.gpu_unavailable.borrow().is_some() {
+                return;
+            }
+            let summary = SummaryGraph::new(DeviceType::Gpu);
+            summary.set_widget_name("gpu-unavailable");
+            summary.set_heading(i18n("GPU"));
+            summary.set_info1(i18n("Unavailable"));
+            summary.set_base_color(gtk::gdk::RGBA::new(0.0, 0.659, 0.588, 1.0));
+
+            let status = adw::StatusPage::builder()
+                .title(i18n("No GPU Available"))
+                .description(i18n(
+                    "No compatible GPU or driver was detected on this system.",
+                ))
+                .icon_name("video-display-symbolic")
+                .build();
+
+            self.page_stack.add_named(&status, Some("gpu-unavailable"));
+            self.add_to_sidebar(&summary);
+            self.gpu_unavailable.replace(Some((summary, status)));
+        }
+
+        fn remove_gpu_unavailable(&self) {
+            if let Some((summary, status)) = self.gpu_unavailable.take() {
+                let mut summary_graphs = self.summary_graphs.take();
+                summary_graphs.remove(&summary);
+                self.summary_graphs.set(summary_graphs);
+                self.page_stack.remove(&status);
+                if let Some(row) = summary.parent().and_downcast::<gtk::ListBoxRow>() {
+                    self.sidebar().remove(&row);
+                }
+            }
         }
 
         fn set_up_npu_pages(
@@ -1844,7 +1883,7 @@ mod imp {
                             Some(row) => row,
                             None => {
                                 g_warning!(
-                                    "MissionCenter::PerformancePage",
+                                    "CorujaTaskMonitor::PerformancePage",
                                     "Failed to get parent of graph widget, is it not in the sidebar?"
                                 );
                                 continue;
@@ -2170,7 +2209,11 @@ mod imp {
                                 if let Some(v) = gpu.temperature_c.map(|v| v.round() as u32) {
                                     let _ = write!(&mut info2, " ({v} °C)");
                                 }
-                                summary.set_info2(info2.as_str());
+                                if info2.is_empty() {
+                                    summary.set_info2(i18n("Unavailable").as_str());
+                                } else {
+                                    summary.set_info2(info2.as_str());
+                                }
 
                                 result &= page.update_readings(gpu, index);
                             } else {
@@ -2185,6 +2228,12 @@ mod imp {
 
                             let (page_name, page) = this.imp().create_gpu_page(gpu, index);
                             pages.insert(page_name, page);
+                        }
+
+                        if readings.gpus.is_empty() {
+                            this.imp().ensure_gpu_unavailable();
+                        } else {
+                            this.imp().remove_gpu_unavailable();
                         }
                     }
                     Pages::Npu(pages) => {
@@ -2221,7 +2270,9 @@ mod imp {
 
                             if let Some((summary, page)) = pages.get(&Self::fan_page_name(&fan)) {
                                 let graph_widget = summary.graph_widget();
-                                graph_widget.add_data_point(vec![vec![fan.rpm as f32]]);
+                                if let Some(rpm) = fan.rpm {
+                                    graph_widget.add_data_point(vec![vec![rpm as f32]]);
+                                }
                                 if let Some(fan_name) = &fan.fan_label {
                                     summary.set_info1(fan_name.as_str());
                                 } else if let Some(temp_name) = &fan.temp_name {
@@ -2246,7 +2297,10 @@ mod imp {
                                 summary.set_info2(if let Some(pwm_percent) = fan.pwm_percent {
                                     format!("{:.0}%{}", pwm_percent * 100., temp_str)
                                 } else {
-                                    format!("{} RPM{}", fan.rpm, temp_str)
+                                    let rpm_str = fan
+                                        .rpm
+                                        .map_or_else(|| i18n("Unknown"), |r| format!("{r} RPM"));
+                                    format!("{}{}", rpm_str, temp_str)
                                 });
                                 result &= page.update_readings(fan, index);
                             } else {
@@ -2335,20 +2389,26 @@ mod imp {
                         let graph_widget = summary.graph_widget();
 
                         result &= graph_widget.update_animation(ticks);
-                        result &= page.update_animations(ticks);
+                        if page.is_mapped() {
+                            result &= page.update_animations(ticks);
+                        }
                     }
                     Pages::Memory((summary, page)) => {
                         let graph_widget = summary.graph_widget();
 
                         result &= graph_widget.update_animation(ticks);
-                        result &= page.update_animations(ticks);
+                        if page.is_mapped() {
+                            result &= page.update_animations(ticks);
+                        }
                     }
                     Pages::Disk(pages) => {
                         for (summary, page) in pages.values() {
                             let graph_widget = summary.graph_widget();
 
                             result &= graph_widget.update_animation(ticks);
-                            result &= page.update_animations(ticks);
+                            if page.is_mapped() {
+                                result &= page.update_animations(ticks);
+                            }
                         }
                     }
                     Pages::Network(pages) => {
@@ -2356,7 +2416,9 @@ mod imp {
                             let graph_widget = summary.graph_widget();
 
                             result &= graph_widget.update_animation(ticks);
-                            result &= page.update_animations(ticks);
+                            if page.is_mapped() {
+                                result &= page.update_animations(ticks);
+                            }
                         }
                     }
                     Pages::Gpu(pages) => {
@@ -2364,7 +2426,9 @@ mod imp {
                             let graph_widget = summary.graph_widget();
 
                             result &= graph_widget.update_animation(ticks);
-                            result &= page.update_animations(ticks);
+                            if page.is_mapped() {
+                                result &= page.update_animations(ticks);
+                            }
                         }
                     }
                     Pages::Npu(pages) => {
@@ -2372,7 +2436,9 @@ mod imp {
                             let graph_widget = summary.graph_widget();
 
                             result &= graph_widget.update_animation(ticks);
-                            result &= page.update_animations(ticks);
+                            if page.is_mapped() {
+                                result &= page.update_animations(ticks);
+                            }
                         }
                     }
                     Pages::Fan(pages) => {
@@ -2380,7 +2446,9 @@ mod imp {
                             let graph_widget = summary.graph_widget();
 
                             result &= graph_widget.update_animation(ticks);
-                            result &= page.update_animations(ticks);
+                            if page.is_mapped() {
+                                result &= page.update_animations(ticks);
+                            }
                         }
                     }
                     Pages::Battery(pages) => {
@@ -2388,7 +2456,9 @@ mod imp {
                             let graph_widget = summary.graph_widget();
 
                             result &= graph_widget.update_animation(ticks);
-                            result &= page.update_animations(ticks);
+                            if page.is_mapped() {
+                                result &= page.update_animations(ticks);
+                            }
                         }
                     }
                 }
@@ -2862,6 +2932,9 @@ impl PerformancePage {
 
         let summary_graphs = this.summary_graphs.take();
         for graph in summary_graphs.keys() {
+            if graph.is_fixed_device() {
+                continue;
+            }
             overrides.insert(graph.widget_name().to_string(), state);
             graph.set_switch_active(enabled);
         }
@@ -2878,7 +2951,7 @@ impl PerformancePage {
             )
             .unwrap_or_else(|_| {
                 g_warning!(
-                    "MissionCenter::PerformancePage",
+                    "CorujaTaskMonitor::PerformancePage",
                     "Failed to set performance-sidebar-device-overrides setting"
                 );
             });
@@ -2905,7 +2978,7 @@ impl PerformancePage {
             .set_string("performance-sidebar-order", "")
             .unwrap_or_else(|_| {
                 g_warning!(
-                    "MissionCenter::PerformancePage",
+                    "CorujaTaskMonitor::PerformancePage",
                     "Failed to set performance-sidebar-order setting"
                 );
             });
@@ -2913,7 +2986,7 @@ impl PerformancePage {
             .set_string("performance-sidebar-device-overrides", "")
             .unwrap_or_else(|_| {
                 g_warning!(
-                    "MissionCenter::PerformancePage",
+                    "CorujaTaskMonitor::PerformancePage",
                     "Failed to set performance-sidebar-device-overrides setting"
                 );
             });

@@ -1636,7 +1636,7 @@ msgstr "Página de Aplicativos"
 #: resources/ui/keyboard_shortcuts.blp:104
 #: resources/ui/keyboard_shortcuts.blp:133 resources/ui/window.blp:164
 msgid "Search"
-msgstr "Procurar"
+msgstr "Buscar"
 
 #: resources/ui/keyboard_shortcuts.blp:114
 msgid "Stop App or Process"
@@ -3350,8 +3350,11 @@ msgstr "Gráfico"
 msgid "Bar"
 msgstr "Barra"
 
-msgid "♥ Support"
-msgstr "♥ Apoiar"
+msgid "Support the project"
+msgstr "Apoie o projeto"
+
+msgid "_About Coruja Task Monitor"
+msgstr "_Sobre o Coruja Task Monitor"
 
 msgid "Support Coruja Task Monitor"
 msgstr "Apoiar o desenvolvimento do Coruja Task Monitor"
@@ -3365,5 +3368,5 @@ msgstr "Mini"
 msgid "Expand"
 msgstr "Expandir"
 
-msgid "_About Coruja Task Monitor"
-msgstr "_Sobre o Coruja Task Monitor"
+msgid "Support the project with a donation"
+msgstr "Apoie o projeto com uma doação"

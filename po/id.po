@@ -3252,3 +3252,6 @@ msgstr "Keluar"
 
 #~ msgid "Some information requires administrative privileges"
 #~ msgstr "Beberapa informasi memerlukan hak istimewa administrator"
+
+msgid "Support the project with a donation"
+msgstr "Dukung proyek ini dengan donasi"

@@ -30,7 +30,7 @@ mod imp {
 
     #[derive(gtk::CompositeTemplate)]
     #[template(
-        resource = "/io/missioncenter/MissionCenter/ui/performance_page/disk_smart_failure_dialog.ui"
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/disk_smart_failure_dialog.ui"
     )]
     pub struct SmartFailureDialog {}
 
@@ -79,7 +79,7 @@ mod imp {
                 }
                 other => {
                     g_warning!(
-                        "MissionCenter::DetailsDialog",
+                        "CorujaTaskMonitor::DetailsDialog",
                         "Unexpected response: {other}"
                     );
                 }

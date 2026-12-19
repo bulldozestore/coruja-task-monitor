@@ -3302,3 +3302,6 @@ msgstr "_Sair"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Apoie o projeto com uma doação"

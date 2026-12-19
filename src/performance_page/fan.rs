@@ -45,7 +45,7 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::PerformancePageFan)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/fan.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/fan.ui")]
     pub struct PerformancePageFan {
         #[template_child]
         pub title_fan_name: TemplateChild<gtk::Label>,
@@ -188,13 +188,15 @@ mod imp {
             let this = this.imp();
 
             if let Some(legend_send) = this.legend_speed.get() {
-                legend_send
-                    .set_resource(Some("/io/missioncenter/MissionCenter/line-solid-net.svg"));
+                legend_send.set_resource(Some(
+                    "/io/github/bulldozestore/CorujaTaskMonitor/line-solid-net.svg",
+                ));
             }
 
             if let Some(legend_pwm) = this.legend_pwm.get() {
-                legend_pwm
-                    .set_resource(Some("/io/missioncenter/MissionCenter/line-dashed-net.svg"));
+                legend_pwm.set_resource(Some(
+                    "/io/github/bulldozestore/CorujaTaskMonitor/line-dashed-net.svg",
+                ));
             }
 
             if let Some(temp_name) = &fan.temp_name {
@@ -246,7 +248,11 @@ mod imp {
             }
 
             if let Some(speed_send) = this.speed.get() {
-                speed_send.set_text(&i18n_f("{} RPM", &[&format!("{}", fan.rpm)]));
+                if let Some(rpm) = fan.rpm {
+                    speed_send.set_text(&i18n_f("{} RPM", &[&format!("{}", rpm)]));
+                } else {
+                    speed_send.set_text(&i18n("Unknown"));
+                }
             }
 
             if let Some(pwm) = this.pwm.get() {
@@ -270,10 +276,10 @@ mod imp {
                     .set_text(&format!("{} °C", this.temp_graph.get_dataset_max_scale(0)));
             }
 
-            this.speed_graph.add_data_point(vec![
-                vec![fan.rpm as f32],
-                vec![fan.pwm_percent.unwrap_or(0.)],
-            ]);
+            if let Some(rpm) = fan.rpm {
+                this.speed_graph
+                    .add_data_point(vec![vec![rpm as f32], vec![fan.pwm_percent.unwrap_or(0.)]]);
+            }
 
             if fan.max_rpm.is_none() {
                 this.speed_max_y.set_text(&i18n_f(
@@ -365,7 +371,7 @@ mod imp {
             Self::configure_context_menu(&this);
 
             let sidebar_content_builder = gtk::Builder::from_resource(
-                "/io/missioncenter/MissionCenter/ui/performance_page/fan_details.ui",
+                "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/fan_details.ui",
             );
 
             let _ = self.infobar_content.set(

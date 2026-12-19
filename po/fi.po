@@ -3036,3 +3036,6 @@ msgstr "_Lopeta"
 
 #~ msgid "% Utilization over {} seconds"
 #~ msgstr "%-käyttö {} sekunnin aikana"
+
+msgid "Support the project with a donation"
+msgstr "Tue projektia lahjoituksella"

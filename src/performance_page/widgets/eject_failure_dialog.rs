@@ -40,7 +40,7 @@ mod imp {
 
     #[derive(gtk::CompositeTemplate)]
     #[template(
-        resource = "/io/missioncenter/MissionCenter/ui/performance_page/disk_eject_failure_dialog.ui"
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/disk_eject_failure_dialog.ui"
     )]
     pub struct EjectFailureDialog {
         #[template_child]
@@ -88,7 +88,7 @@ mod imp {
 
             let Some(window) = app!().window() else {
                 g_critical!(
-                    "MissionCenter::Application",
+                    "CorujaTaskMonitor::Application",
                     "No active window, when trying to show eject dialog"
                 );
 
@@ -176,7 +176,7 @@ mod imp {
             let app = app!();
             let Ok(magpie) = app.sys_info() else {
                 g_warning!(
-                    "MissionCenter::EjectFailureDialog",
+                    "CorujaTaskMonitor::EjectFailureDialog",
                     "Failed to get magpie client"
                 );
                 return;
@@ -201,7 +201,7 @@ mod imp {
                 }
                 other => {
                     g_warning!(
-                        "MissionCenter::DetailsDialog",
+                        "CorujaTaskMonitor::DetailsDialog",
                         "Unexpected response: {other}"
                     );
                 }

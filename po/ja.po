@@ -3114,3 +3114,6 @@ msgstr ""
 
 #~ msgid "Some information requires administrative privileges"
 #~ msgstr "一部の情報を取得する為に管理者権限が必要です"
+
+msgid "Support the project with a donation"
+msgstr "寄付でプロジェクトを支援する"

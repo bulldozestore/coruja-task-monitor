@@ -1,10 +1,10 @@
-<img float="left"  src="https://gitlab.com/mission-center-devs/mission-center/-/raw/main/data/icons/hicolor/scalable/apps/io.missioncenter.MissionCenter.svg" alt="drawing" width="64"/> 
+<img float="left" src="assets/icons/coruja-icon-master.png" alt="Coruja Task Monitor" width="64"/>
 
-# Mission Center
+# Coruja Task Monitor
 
-Monitor your CPU, Memory, Disk, Network and GPU usage with [Mission Center](https://missioncenter.io/)
+Monitor your CPU, Memory, Disk, Network and GPU usage with **Coruja Task Monitor** (`io.github.bulldozestore.CorujaTaskMonitor`).
 
-![](https://gitlab.com/mission-center-devs/mission-center/-/raw/main/screenshots/0001-cpu.png)
+Based on [Mission Center](https://missioncenter.io/) (GPL-3.0-or-later).
 
 ## Features
 
@@ -22,26 +22,18 @@ Monitor your CPU, Memory, Disk, Network and GPU usage with [Mission Center](http
 * Monitor battery charge and see detailed battery information
 * See a breakdown of resource usage by app and process
 * View and control system services using systemd or OpenRC
-* Supports a minified summary view for simple monitoring
+* Supports a compact Mini Mode and Graph/Bar sidebar meters
 * Use hardware accelerated rendering for all the graphs in an effort to reduce CPU and overall resource usage
 
 ## Limitations
 
-Please note there is ongoing work to overcome all of these.
-
-* Per-process network monitoring requires manual setup,
-  see [this page](https://gitlab.com/mission-center-devs/mission-center/-/wikis/Home/Nethogs) for more information.
+* Per-process network monitoring requires manual setup (`nethogs` / capabilities).
 * Intel GPU monitoring is only supported for Broadwell and later GPUs.
 
-Please also note that as Mission Center is a libadwaita application, it will not follow system-defined stylesheets
-(themes).
+## Source & License
 
-## Installing
-
-[AppImage (x86_64)](https://gitlab.com/mission-center-devs/mission-center/-/jobs/15536631699/artifacts/raw/MissionCenter-1.2.0-x86_64.AppImage)  
-[AppImage (ARM64)](https://gitlab.com/mission-center-devs/mission-center/-/jobs/15536631700/artifacts/raw/MissionCenter-1.2.0-aarch64.AppImage)  
-[Flatpak](https://flathub.org/apps/io.missioncenter.MissionCenter)  
-[Snap](https://snapcraft.io/mission-center)
+* Repository: https://github.com/bulldozestore/coruja-task-monitor
+* License: GPL-3.0-or-later (preserving all Mission Center Developers and third-party copyrights and attributions).
 
 Also available from https://portable-linux-apps.github.io/apps/mission-center.html
 

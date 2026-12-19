@@ -34,7 +34,7 @@ mod imp {
 
     #[derive(gtk::CompositeTemplate)]
     #[template(
-        resource = "/io/missioncenter/MissionCenter/ui/performance_page/disk_eject_failure_row.ui"
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/disk_eject_failure_row.ui"
     )]
     pub struct EjectFailureRow {
         #[template_child]
@@ -195,7 +195,7 @@ impl EjectFailureRowBuilder {
 
                     let Some(dialog) = this.dialog.borrow().upgrade() else {
                         g_critical!(
-                            "MissionCenter::EjectFailureRow",
+                            "CorujaTaskMonitor::EjectFailureRow",
                             "Failed to get parent dialog",
                         );
                         return;
@@ -204,7 +204,7 @@ impl EjectFailureRowBuilder {
                     let app = app!();
                     let Ok(magpie) = app.sys_info() else {
                         g_warning!(
-                            "MissionCenter::EjectFailureDialog",
+                            "CorujaTaskMonitor::EjectFailureDialog",
                             "Failed to get magpie client"
                         );
                         return;

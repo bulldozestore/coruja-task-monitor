@@ -2886,3 +2886,6 @@ msgstr ""
 
 #~ msgid "Disk utilization percentage might not be accurate"
 #~ msgstr "درصد استفاده از دیسک ممکن است دقیق نباشد"
+
+msgid "Support the project with a donation"
+msgstr "با کمک مالی از پروژه حمایت کنید"

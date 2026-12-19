@@ -45,7 +45,7 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::PerformancePageDisk)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/disk.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/disk.ui")]
     pub struct PerformancePageDisk {
         #[template_child]
         pub description: TemplateChild<gtk::Box>,
@@ -194,12 +194,12 @@ mod imp {
             this.disk_transfer_rate_graph
                 .set_filled(1, FillingSettings::None);
 
-            this.infobar_content
-                .legend_read()
-                .set_resource(Some("/io/missioncenter/MissionCenter/line-solid-disk.svg"));
-            this.infobar_content
-                .legend_write()
-                .set_resource(Some("/io/missioncenter/MissionCenter/line-dashed-disk.svg"));
+            this.infobar_content.legend_read().set_resource(Some(
+                "/io/github/bulldozestore/CorujaTaskMonitor/line-solid-disk.svg",
+            ));
+            this.infobar_content.legend_write().set_resource(Some(
+                "/io/github/bulldozestore/CorujaTaskMonitor/line-dashed-disk.svg",
+            ));
 
             let cap = disk.capacity_bytes;
             this.infobar_content.capacity().set_text(&if cap > 0 {
@@ -250,13 +250,13 @@ mod imp {
                         let this = this.imp();
 
                         let Some(disk_id) = this.raw_disk_id.get() else {
-                            g_warning!("MissionCenter::Disk", "`disk_id` was not set");
+                            g_warning!("CorujaTaskMonitor::Disk", "`disk_id` was not set");
                             return;
                         };
 
                         let app = app!();
                         let Ok(magpie) = app.sys_info() else {
-                            g_warning!("MissionCenter::Disk", "Failed to get magpie client");
+                            g_warning!("CorujaTaskMonitor::Disk", "Failed to get magpie client");
                             return;
                         };
 
@@ -657,13 +657,13 @@ impl PerformancePageDisk {
         let this = self.imp();
 
         let Some(disk_id) = this.raw_disk_id.get() else {
-            g_warning!("MissionCenter::Disk", "Failed to get disk_id for eject");
+            g_warning!("CorujaTaskMonitor::Disk", "Failed to get disk_id for eject");
             return;
         };
 
         let app = app!();
         let Ok(magpie) = app.sys_info() else {
-            g_warning!("MissionCenter::Disk", "Failed to get magpie client");
+            g_warning!("CorujaTaskMonitor::Disk", "Failed to get magpie client");
             return;
         };
 

@@ -1,6 +1,6 @@
 desktop_file = i18n.merge_file(
-        input: 'io.missioncenter.MissionCenter.desktop.in',
-       output: 'io.missioncenter.MissionCenter.desktop',
+        input: 'io.github.bulldozestore.CorujaTaskMonitor.desktop.in',
+       output: 'io.github.bulldozestore.CorujaTaskMonitor.desktop',
          type: 'desktop',
        po_dir: '../po',
       install: true,
@@ -13,14 +13,14 @@ if desktop_utils.found()
 endif
 
 appstream_file = i18n.merge_file(
-        input: 'io.missioncenter.MissionCenter.metainfo.xml.in',
-       output: 'io.missioncenter.MissionCenter.metainfo.xml',
+        input: 'io.github.bulldozestore.CorujaTaskMonitor.metainfo.xml.in',
+       output: 'io.github.bulldozestore.CorujaTaskMonitor.metainfo.xml',
        po_dir: '../po',
       install: true,
   install_dir: join_paths(get_option('datadir'), 'metainfo')
 )
 
-install_data('io.missioncenter.MissionCenter.gschema.xml',
+install_data('io.github.bulldozestore.CorujaTaskMonitor.gschema.xml',
   install_dir: join_paths(get_option('datadir'), 'glib-2.0/schemas')
 )
 

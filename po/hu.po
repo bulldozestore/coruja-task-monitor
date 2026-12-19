@@ -3443,3 +3443,6 @@ msgstr "_Kilépés"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Támogasd a projektet adománnyal"

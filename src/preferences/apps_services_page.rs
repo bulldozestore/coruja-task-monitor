@@ -30,7 +30,9 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate, Default)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/preferences/apps_services_page.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/preferences/apps_services_page.ui"
+    )]
     pub struct PreferencesAppsServicesPage {
         #[template_child]
         pub tree_view: TemplateChild<SwitchRow>,

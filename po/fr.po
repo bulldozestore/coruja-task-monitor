@@ -3434,3 +3434,6 @@ msgstr "_Quitter"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{} : {} {} bps {} : {} {} bps"
+
+msgid "Support the project with a donation"
+msgstr "Soutenir le projet par un don"

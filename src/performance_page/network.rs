@@ -69,7 +69,9 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::PerformancePageNetwork)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/network.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/network.ui"
+    )]
     pub struct PerformancePageNetwork {
         #[template_child]
         pub title_connection_type: TemplateChild<gtk::Label>,
@@ -252,7 +254,7 @@ mod imp {
             ) {
                 Ok(proxy) => proxy,
                 Err(e) => {
-                    g_critical!("MissionCenter", "Failed to open settings panel, failed connect to 'org.gnome.Settings': {e}");
+                    g_critical!("CorujaTaskMonitor", "Failed to open settings panel, failed connect to 'org.gnome.Settings': {e}");
                     return;
                 }
             };
@@ -264,7 +266,7 @@ mod imp {
                 Ok(params) => params,
                 Err(e) => {
                     g_critical!(
-                        "MissionCenter",
+                        "CorujaTaskMonitor",
                         "Failed to open settings panel, failed set-up D-Bus call parameters: {e}"
                     );
                     return;
@@ -278,7 +280,7 @@ mod imp {
                 -1,
                 gio::Cancellable::NONE,
             ) {
-                g_critical!("MissionCenter", "Failed to open settings panel, failed to call 'org.freedesktop.Application.ActivateAction': {e}");
+                g_critical!("CorujaTaskMonitor", "Failed to open settings panel, failed to call 'org.freedesktop.Application.ActivateAction': {e}");
             }
         }
     }
@@ -331,13 +333,15 @@ mod imp {
             this.title_connection_type.set_text(&conn_type);
 
             if let Some(legend_send) = this.legend_send.get() {
-                legend_send
-                    .set_resource(Some("/io/missioncenter/MissionCenter/line-dashed-net.svg"));
+                legend_send.set_resource(Some(
+                    "/io/github/bulldozestore/CorujaTaskMonitor/line-dashed-net.svg",
+                ));
             }
 
             if let Some(legend_recv) = this.legend_recv.get() {
-                legend_recv
-                    .set_resource(Some("/io/missioncenter/MissionCenter/line-solid-net.svg"));
+                legend_recv.set_resource(Some(
+                    "/io/github/bulldozestore/CorujaTaskMonitor/line-solid-net.svg",
+                ));
             }
 
             this.interface_name.replace(interface_name);
@@ -644,7 +648,7 @@ mod imp {
             Self::configure_context_menu(&this);
 
             let sidebar_content_builder = gtk::Builder::from_resource(
-                "/io/missioncenter/MissionCenter/ui/performance_page/network_details.ui",
+                "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/network_details.ui",
             );
 
             let _ = self.infobar_content.set(

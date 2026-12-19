@@ -139,7 +139,7 @@ fn make_magpie_request(column_view_frame: &WeakRef<TableView>, request: fn(&Magp
     let app = app!();
     let Some(column_view_frame) = column_view_frame.upgrade() else {
         g_critical!(
-            "MissionCenter::ServiceActions",
+            "CorujaTaskMonitor::ServiceActions",
             "Failed to get ColumnView instance for action"
         );
         return;
@@ -152,7 +152,7 @@ fn make_magpie_request(column_view_frame: &WeakRef<TableView>, request: fn(&Magp
         }
         Err(e) => {
             g_critical!(
-                "MissionCenter::ServiceActionBar",
+                "CorujaTaskMonitor::ServiceActionBar",
                 "Failed to get sys_info from MissionCenterApplication: {e}",
             );
         }

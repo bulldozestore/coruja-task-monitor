@@ -33,7 +33,9 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::ServiceActionBar)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/table_view/service_action_bar.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/table_view/service_action_bar.ui"
+    )]
     pub struct ServiceActionBar {
         #[template_child]
         pub service_start_label: TemplateChild<gtk::Label>,

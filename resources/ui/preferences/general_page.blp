@@ -44,4 +44,18 @@ template $PreferencesGeneralPage: Adw.PreferencesPage {
       }
     }
   }
+
+  Adw.PreferencesGroup {
+    title: _("Advanced Metrics");
+
+    Adw.ActionRow {
+      title: _("Additional System Setup");
+      subtitle: _("Configure permissions for CPU power draw, per-process network usage, and fans");
+
+      Button open_setup_button {
+        label: _("Configure…");
+        valign: center;
+      }
+    }
+  }
 }

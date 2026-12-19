@@ -40,7 +40,7 @@ mod imp {
 
     #[derive(Properties, gtk::CompositeTemplate)]
     #[properties(wrapper_type = super::ServicesPage)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/services_page/page.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/services_page/page.ui")]
     pub struct ServicesPage {
         #[property(get, set)]
         collapsed: RefCell<bool>,
@@ -311,7 +311,7 @@ mod imp {
                         .and_then(|model| model.downcast::<gtk::SingleSelection>().ok())
                     else {
                         g_critical!(
-                            "MissionCenter::AppsPage",
+                            "CorujaTaskMonitor::AppsPage",
                             "Failed to get model for `collapse-all` action"
                         );
                         return;
@@ -404,6 +404,8 @@ mod imp {
                 Some(&self.service_action_bar),
                 Some(toggle_group),
             );
+            self.table_view.imp().gpu_usage_column.set_visible(false);
+            self.table_view.imp().gpu_memory_column.set_visible(false);
         }
     }
 
@@ -501,17 +503,17 @@ impl ServicesPage {
             row_sorter.changed(gtk::SorterChange::Different)
         }
 
-        if readings.network_stats_error.is_some() {
-            imp.table_view
-                .get()
-                .imp()
-                .network_usage_column
-                .set_visible(false);
-        }
+        imp.table_view
+            .get()
+            .imp()
+            .network_usage_column
+            .set_visible(readings.network_stats_error.is_none());
 
-        if readings.mem_info.swap_total == 0 {
-            imp.table_view.get().imp().swap_column.set_visible(false);
-        }
+        imp.table_view
+            .get()
+            .imp()
+            .swap_column
+            .set_visible(readings.mem_info.swap_total > 0);
 
         true
     }

@@ -2900,3 +2900,6 @@ msgstr "_Avsluta"
 
 #~ msgid "Video decode utilization"
 #~ msgstr "Videoavkodningsanvändning"
+
+msgid "Support the project with a donation"
+msgstr "Stöd projektet med en donation"

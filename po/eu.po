@@ -2917,3 +2917,6 @@ msgstr "_Irten"
 
 #~ msgid "bps"
 #~ msgstr "bps"
+
+msgid "Support the project with a donation"
+msgstr "Babestu proiektua dohaintza batekin"

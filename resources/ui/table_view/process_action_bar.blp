@@ -21,50 +21,29 @@
 using Gtk 4.0;
 
 template $ProcessActionBar: Box {
-  spacing: 5;
+  spacing: 6;
 
-  Box {
+  Button {
+    action-name: "process.end";
+    tooltip-text: _("End the selected app or process");
+
     styles [
-      "linked"
+      "destructive-action",
     ]
 
-    Button {
-      action-name: "process.stop";
-      tooltip-text: _("Stop the selected app");
+    child: Box {
+      spacing: 5;
 
-      child: Box {
-        spacing: 5;
+      halign: center;
 
-        halign: center;
+      Image {
+        icon-name: "media-playback-stop-symbolic";
+      }
 
-        Image {
-          icon-name: "media-playback-stop-symbolic";
-        }
-
-        Label stop_label {
-          label: _("Stop");
-        }
-      };
-    }
-
-    Button {
-      action-name: "process.force-stop";
-      tooltip-text: _("Force stop the selected app");
-
-      child: Box {
-        spacing: 5;
-
-        halign: center;
-
-        Image {
-          icon-name: "cross-small-circle-filled-symbolic";
-        }
-
-        Label force_stop_label{
-          label: _("Force Stop");
-        }
-      };
-    }
+      Label stop_label {
+        label: _("End Process");
+      }
+    };
   }
 
   Button {
@@ -84,5 +63,9 @@ template $ProcessActionBar: Box {
         label: _("Details");
       }
     };
+  }
+
+  Label force_stop_label {
+    visible: false;
   }
 }

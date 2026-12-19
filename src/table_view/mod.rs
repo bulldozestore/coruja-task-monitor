@@ -97,7 +97,7 @@ mod imp {
 
     #[derive(Properties, gtk::CompositeTemplate)]
     #[properties(wrapper_type = super::TableView)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/table_view/table_view.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/table_view/table_view.ui")]
     pub struct TableView {
         #[template_child]
         pub column_view: TemplateChild<gtk::ColumnView>,
@@ -285,7 +285,7 @@ mod imp {
 
                     let Some(model) = imp.column_view.model() else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to get model for `show-context-menu` action"
                         );
                         return;
@@ -295,7 +295,7 @@ mod imp {
                         entry.and_then(|s| s.get::<(String, f64, f64, f64, f64)>())
                     else {
                         g_critical!(
-                            "MissionCenter::TableView",
+                            "CorujaTaskMonitor::TableView",
                             "Failed to get item id and anchor rect from show-context-menu action"
                         );
                         return;
@@ -340,7 +340,7 @@ mod imp {
                         .and_then(|model| model.downcast::<gtk::SingleSelection>().ok())
                     else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to get model for `tableview-expand-row` action"
                         );
                         return;
@@ -348,7 +348,7 @@ mod imp {
 
                     let Some(selected_item) = model.selected_item() else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to get selection for `tableview-expand-row` action"
                         );
                         return;
@@ -356,7 +356,7 @@ mod imp {
 
                     let Some(row) = selected_item.downcast_ref::<gtk::TreeListRow>() else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to downcast selection for `tableview-expand-row` action"
                         );
                         return;
@@ -382,7 +382,7 @@ mod imp {
                         .and_then(|model| model.downcast::<gtk::SingleSelection>().ok())
                     else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to get model for `tableview-expand-row` action"
                         );
                         return;
@@ -390,7 +390,7 @@ mod imp {
 
                     let Some(selected_item) = model.selected_item() else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to get selection for `tableview-collapse-row` action"
                         );
                         return;
@@ -398,7 +398,7 @@ mod imp {
 
                     let Some(row) = selected_item.downcast_ref::<gtk::TreeListRow>() else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to downcast selection for `tableview-collapse-row` action"
                         );
                         return;
@@ -448,7 +448,7 @@ mod imp {
                         .and_then(|model| model.downcast::<gtk::SingleSelection>().ok())
                     else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to get model for `tableview-expand-row` action"
                         );
                         return;
@@ -456,7 +456,7 @@ mod imp {
 
                     let Some(selected_item) = model.selected_item() else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to get selection for `tableview-collapse-row` action"
                         );
                         return;
@@ -464,7 +464,7 @@ mod imp {
 
                     let Some(row) = selected_item.downcast_ref::<gtk::TreeListRow>() else {
                         g_critical!(
-                            "MissionCenter::ProcessActionBar",
+                            "CorujaTaskMonitor::ProcessActionBar",
                             "Failed to downcast selection for `tableview-collapse-row` action"
                         );
                         return;
@@ -499,7 +499,7 @@ mod imp {
                         imp.search_setup_tries.update(|tries| tries + 1);
                         if imp.search_setup_tries.get() > MAX_SEARCH_SETUP_TRIES {
                             g_warning!(
-                                "MissionCenter::TableView",
+                                "CorujaTaskMonitor::TableView",
                                 "Failed to configure search after {} tries, giving up",
                                 MAX_SEARCH_SETUP_TRIES
                             );
@@ -511,7 +511,7 @@ mod imp {
                         }
 
                         g_critical!(
-                            "MissionCenter::TableView",
+                            "CorujaTaskMonitor::TableView",
                             "Failed to configure search, retrying..."
                         );
 
@@ -520,7 +520,7 @@ mod imp {
                 });
 
                 g_debug!(
-                    "MissionCenter::TableView",
+                    "CorujaTaskMonitor::TableView",
                     "Failed to configure search on first try, retrying..."
                 );
             }
@@ -619,7 +619,7 @@ mod imp {
 
                 let Some(window) = app!().window() else {
                     g_debug!(
-                        "MissionCenter::ProcessTree",
+                        "CorujaTaskMonitor::ProcessTree",
                         "Failed to get window after initiating search. Where did the search come from then?"
                     );
                     return true;
@@ -627,10 +627,6 @@ mod imp {
 
                 let search = || {
                     let window = window.imp();
-
-                    if !window.search_button.is_active() {
-                        return true;
-                    }
 
                     if window.header_search_entry.text().is_empty() {
                         return true;
@@ -707,7 +703,7 @@ mod imp {
                                 }
                                 _ => {
                                     g_warning!(
-                                        "MissionCenter::TableView",
+                                        "CorujaTaskMonitor::TableView",
                                         "Unknown toggle button: {}",
                                         name
                                     );
@@ -1107,7 +1103,7 @@ fn calculate_anchor_point(
 ) -> gdk::Rectangle {
     let Some(root) = menu_parent.as_ref().root() else {
         g_warning!(
-            "MissionCenter::TableView",
+            "CorujaTaskMonitor::TableView",
             "Failed to get root widget, popup will display in an arbitrary location"
         );
         return gdk::Rectangle::new(0, 0, 0, 0);
@@ -1128,7 +1124,7 @@ fn calculate_anchor_point(
         ),
         _ => {
             g_critical!(
-                "MissionCenter::TableView",
+                "CorujaTaskMonitor::TableView",
                 "Failed to compute_point, context menu will not be anchored to mouse position"
             );
             gdk::Rectangle::new(

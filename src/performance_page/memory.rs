@@ -39,7 +39,9 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::PerformancePageMemory)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/memory.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/memory.ui"
+    )]
     pub struct PerformancePageMemory {
         #[template_child]
         pub total_ram: TemplateChild<gtk::Label>,
@@ -236,7 +238,7 @@ mod imp {
                         .set_boolean("performance-page-memory-composition-visible", visible)
                         .unwrap_or_else(|_| {
                             g_critical!(
-                                "MissionCenter::PerformancePage",
+                                "CorujaTaskMonitor::PerformancePage",
                                 "Failed to save show composition graph"
                             );
                         });
@@ -324,12 +326,14 @@ mod imp {
             }
 
             if let Some(legend_standby) = this.legend_standby.get() {
-                legend_standby
-                    .set_resource(Some("/io/missioncenter/MissionCenter/line-dashed-mem.svg"));
+                legend_standby.set_resource(Some(
+                    "/io/github/bulldozestore/CorujaTaskMonitor/line-dashed-mem.svg",
+                ));
             }
             if let Some(legend_used) = this.legend_used.get() {
-                legend_used
-                    .set_resource(Some("/io/missioncenter/MissionCenter/line-solid-mem.svg"));
+                legend_used.set_resource(Some(
+                    "/io/github/bulldozestore/CorujaTaskMonitor/line-solid-mem.svg",
+                ));
             }
 
             let total_mem = crate::to_human_readable_nice(
@@ -754,7 +758,7 @@ mod imp {
             });
 
             let tooltip_content_builder = gtk::Builder::from_resource(
-                "/io/missioncenter/MissionCenter/ui/performance_page/memory_info_tooltip.ui",
+                "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/memory_info_tooltip.ui",
             );
 
             let _ = self.tooltip_widget.set(
@@ -788,7 +792,7 @@ mod imp {
             );
 
             let sidebar_content_builder = gtk::Builder::from_resource(
-                "/io/missioncenter/MissionCenter/ui/performance_page/memory_details.ui",
+                "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/memory_details.ui",
             );
             let _ = self.infobar_content.set(
                 sidebar_content_builder

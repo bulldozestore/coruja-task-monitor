@@ -173,7 +173,9 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::SummaryGraph)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/summary_graph.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/summary_graph.ui"
+    )]
     #[allow(dead_code)]
     pub struct SummaryGraph {
         pub drop_hint: SidebarDropHint,
@@ -352,7 +354,7 @@ mod imp {
                         .set_string("performance-sidebar-device-overrides", &output)
                         .unwrap_or_else(|_| {
                             glib::g_warning!(
-                                "MissionCenter::PerformancePage",
+                                "CorujaTaskMonitor::PerformancePage",
                                 "Failed to set performance-sidebar-device-overrides setting"
                             );
                         });
@@ -379,12 +381,24 @@ impl SummaryGraph {
         this
     }
 
+    pub fn is_fixed_device(&self) -> bool {
+        matches!(
+            self.imp().device_type.get(),
+            DeviceType::Cpu
+                | DeviceType::Memory
+                | DeviceType::Gpu
+                | DeviceType::Disk
+                | DeviceType::Network(_)
+        )
+    }
+
     pub fn set_edit_mode(&self, edit_mode: bool, switch_enabled: bool) {
         let imp = self.imp();
         imp.drag_handle_icon.set_visible(edit_mode);
-        imp.enabled_switch.set_visible(edit_mode);
+        imp.enabled_switch
+            .set_visible(edit_mode && !self.is_fixed_device());
 
-        self.set_switch_active(switch_enabled);
+        self.set_switch_active(switch_enabled || self.is_fixed_device());
     }
 
     pub fn set_switch_active(&self, active: bool) {

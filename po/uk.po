@@ -3170,3 +3170,6 @@ msgstr "_Вийти"
 #, fuzzy
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Підтримайте проєкт пожертвою"

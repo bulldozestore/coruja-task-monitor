@@ -83,12 +83,12 @@ template $AppsPage : Box {
               ToggleButton show_processes_button {
                 margin-end: 5;
                 label: _("Processes");
-                active: false;
+                active: true;
                 tooltip-text: _("Show all processes");
               }
 
               Button {
-                visible: false;
+                visible: true;
                 margin-end: 5;
 
                 action-name: "apps-page.collapse-all";
@@ -115,7 +115,10 @@ template $AppsPage : Box {
             }
           }
 
-          $TableView table_view {}
+          $TableView table_view {
+            hexpand: true;
+            vexpand: true;
+          }
         };
       }
     };

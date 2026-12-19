@@ -2720,3 +2720,6 @@ msgstr ""
 #: src/main.rs:456
 msgid "_Quit"
 msgstr ""
+
+msgid "Support the project with a donation"
+msgstr "Paremkite projektą auka"

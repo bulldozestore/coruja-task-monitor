@@ -2765,3 +2765,6 @@ msgstr "გასვ_ლა"
 
 #~ msgid "Shared Memory"
 #~ msgstr "გაზიარებული მეხსიერება"
+
+msgid "Support the project with a donation"
+msgstr "დაუჭირეთ მხარი პროექტს შემოწირულობით"

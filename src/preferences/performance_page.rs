@@ -30,7 +30,9 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate, Default)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/preferences/performance_page.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/preferences/performance_page.ui"
+    )]
     pub struct PreferencesPerformancePage {
         #[template_child]
         pub data_points: TemplateChild<Scale>,
@@ -76,13 +78,13 @@ mod imp {
                     .is_err()
                 {
                     g_critical!(
-                        "MissionCenter::Preferences",
+                        "CorujaTaskMonitor::Preferences",
                         "Failed to set update points setting",
                     );
                 }
             } else {
                 g_critical!(
-                    "MissionCenter::Preferences",
+                    "CorujaTaskMonitor::Preferences",
                     "Points interval out of bounds",
                 );
             }
@@ -133,7 +135,7 @@ mod imp {
                         .set_boolean("performance-show-network", expander.enables_expansion())
                     {
                         g_critical!(
-                            "MissionCenter::Preferences",
+                            "CorujaTaskMonitor::Preferences",
                             "Failed to set performance-show-network setting: {}",
                             e
                         );

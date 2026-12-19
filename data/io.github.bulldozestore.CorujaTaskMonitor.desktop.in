@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=Mission Center
-Exec=missioncenter
-Icon=io.missioncenter.MissionCenter
+Name=Coruja Task Monitor
+Exec=coruja-task-monitor
+Icon=io.github.bulldozestore.CorujaTaskMonitor
 Terminal=false
 Type=Application
 Categories=GTK;System;Monitor;

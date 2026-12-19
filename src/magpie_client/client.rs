@@ -109,7 +109,7 @@ macro_rules! parse_response {
                 Some($response_kind_ok(arg)) => $do(arg),
                 Some($response_kind_err(e)) => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Error while getting {}: {:?}",
                         expected_type,
                         e
@@ -118,7 +118,7 @@ macro_rules! parse_response {
                 }
                 _ => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Unexpected response: {:?}",
                         response.response
                     );
@@ -126,7 +126,11 @@ macro_rules! parse_response {
                 }
             },
             Some(body) => {
-                g_critical!("MissionCenter::Gatherer", "Unexpected response: {:?}", body);
+                g_critical!(
+                    "CorujaTaskMonitor::Gatherer",
+                    "Unexpected response: {:?}",
+                    body
+                );
                 Default::default()
             }
             // The request code already logged why there is no response.
@@ -143,7 +147,7 @@ macro_rules! parse_response_with_err {
                 Some($response_kind_err(e)) => Some(Err(e)),
                 _ => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Unexpected response: {:?}",
                         response.response
                     );
@@ -151,7 +155,11 @@ macro_rules! parse_response_with_err {
                 }
             },
             Some(body) => {
-                g_critical!("MissionCenter::Gatherer", "Unexpected response: {:?}", body);
+                g_critical!(
+                    "CorujaTaskMonitor::Gatherer",
+                    "Unexpected response: {:?}",
+                    body
+                );
                 None
             }
             // The request code already logged why there is no response.
@@ -177,7 +185,7 @@ fn unexpected_script_response(response: Option<ScriptResponse>) -> String {
         None => "Error receiving result from Magpie".to_owned(),
         Some(response) => {
             g_critical!(
-                "MissionCenter::Gatherer",
+                "CorujaTaskMonitor::Gatherer",
                 "Unexpected setup script response: {:?}",
                 response
             );
@@ -203,37 +211,41 @@ fn magpie_command(socket_addr: &str) -> std::process::Command {
     fn executable() -> String {
         use gtk::glib::g_debug;
 
-        let exe_simple = "missioncenter-magpie".to_owned();
+        let exe_simple = "coruja-magpie".to_owned();
 
         if is_flatpak() {
             let flatpak_app_path = flatpak_app_path();
 
-            let cmd_glibc_status = cmd_flatpak_host!(&format!(
-                "{}/bin/missioncenter-magpie-glibc --test",
-                flatpak_app_path
-            ))
-            .status()
-            .is_ok_and(|exit_status| exit_status.success());
+            let mut cmd_glibc = std::process::Command::new("/usr/bin/flatpak-spawn");
+            cmd_glibc
+                .arg("--host")
+                .arg(format!("{}/bin/coruja-magpie-glibc", flatpak_app_path))
+                .arg("--test");
+            let cmd_glibc_status = cmd_glibc
+                .status()
+                .is_ok_and(|exit_status| exit_status.success());
             if cmd_glibc_status {
-                let exe_glibc = format!("{}/bin/missioncenter-magpie-glibc", flatpak_app_path);
+                let exe_glibc = format!("{}/bin/coruja-magpie-glibc", flatpak_app_path);
                 g_debug!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Magpie executable name: {}",
                     &exe_glibc
                 );
                 return exe_glibc;
             }
 
-            let cmd_musl_status = cmd_flatpak_host!(&format!(
-                "{}/bin/missioncenter-magpie-musl --test",
-                flatpak_app_path
-            ))
-            .status()
-            .is_ok_and(|exit_status| exit_status.success());
+            let mut cmd_musl = std::process::Command::new("/usr/bin/flatpak-spawn");
+            cmd_musl
+                .arg("--host")
+                .arg(format!("{}/bin/coruja-magpie-musl", flatpak_app_path))
+                .arg("--test");
+            let cmd_musl_status = cmd_musl
+                .status()
+                .is_ok_and(|exit_status| exit_status.success());
             if cmd_musl_status {
-                let exe_musl = format!("{}/bin/missioncenter-magpie-musl", flatpak_app_path);
+                let exe_musl = format!("{}/bin/coruja-magpie-musl", flatpak_app_path);
                 g_debug!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Magpie executable name: {}",
                     &exe_musl
                 );
@@ -242,7 +254,7 @@ fn magpie_command(socket_addr: &str) -> std::process::Command {
         }
 
         g_debug!(
-            "MissionCenter::Gatherer",
+            "CorujaTaskMonitor::Gatherer",
             "Magpie executable name: {}",
             &exe_simple
         );
@@ -251,11 +263,11 @@ fn magpie_command(socket_addr: &str) -> std::process::Command {
     }
 
     let mut command = if is_flatpak() {
-        let mut cmd = std::process::Command::new("/app/bin/missioncenter-spawner");
+        let mut cmd = std::process::Command::new("/app/bin/coruja-spawner");
         cmd.arg("-v")
             .arg("--env=LD_PRELOAD=")
             .arg(format!(
-                "--env=MC_MAGPIE_HW_DB={}/share/missioncenter/hw.db",
+                "--env=MC_MAGPIE_HW_DB={}/share/coruja-task-monitor/hw.db",
                 flatpak_app_path()
             ))
             .arg(format!(
@@ -290,7 +302,10 @@ fn connect_socket(socket: &mut nng_c::Socket, socket_addr: &str) -> bool {
                 nng::NNG_ENOTSUP => "Protocol not supported".to_string(),
                 _ => format!("Unknown error: {error_code}"),
             };
-            g_critical!("MissionCenter::Gatherer", "Failed to open socket: {msg}");
+            g_critical!(
+                "CorujaTaskMonitor::Gatherer",
+                "Failed to open socket: {msg}"
+            );
             return false;
         }
     };
@@ -302,7 +317,7 @@ fn connect_socket(socket: &mut nng_c::Socket, socket_addr: &str) -> bool {
         resend_tick: None,
     }) {
         g_critical!(
-            "MissionCenter::Gatherer",
+            "CorujaTaskMonitor::Gatherer",
             "Failed to turn off request resending: {}",
             e.raw_code()
         );
@@ -328,7 +343,10 @@ fn connect_socket(socket: &mut nng_c::Socket, socket_addr: &str) -> bool {
                 nng::NNG_EUNREACHABLE => "The remote address is not reachable".to_string(),
                 _ => format!("Unknown error: {error_code}"),
             };
-            g_critical!("MissionCenter::Gatherer", "Failed to dial socket: {msg}");
+            g_critical!(
+                "CorujaTaskMonitor::Gatherer",
+                "Failed to dial socket: {msg}"
+            );
             false
         }
     }
@@ -356,7 +374,7 @@ fn make_request_with_timeout(
         for i in 0..=5 {
             if !connect_socket(socket, socket_addr) {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to reconnect to Magpie. Retrying in 100ms (try {}/5)",
                     i + 1
                 );
@@ -374,7 +392,7 @@ fn make_request_with_timeout(
 
     if let Err(e) = socket.set_opt(nng_c::options::SendTimeout(timeout)) {
         g_critical!(
-            "MissionCenter::Gatherer",
+            "CorujaTaskMonitor::Gatherer",
             "Failed to set the send timeout: {}",
             e.raw_code()
         );
@@ -382,7 +400,7 @@ fn make_request_with_timeout(
 
     if let Err(e) = socket.set_opt(nng_c::options::RecvTimeout(timeout)) {
         g_critical!(
-            "MissionCenter::Gatherer",
+            "CorujaTaskMonitor::Gatherer",
             "Failed to set the receive timeout: {}",
             e.raw_code()
         );
@@ -392,7 +410,7 @@ fn make_request_with_timeout(
 
     if let Err(e) = request.encode(&mut req_buf) {
         g_critical!(
-            "MissionCenter::Gatherer",
+            "CorujaTaskMonitor::Gatherer",
             "Failed to encode request {:?}: {}",
             req_buf,
             e
@@ -406,55 +424,55 @@ fn make_request_with_timeout(
     {
         match error_code {
             nng::NNG_EAGAIN => {
-                g_critical!("MissionCenter::Gatherer","Failed to send request: The operation would block, but NNG_FLAG_NONBLOCK was specified");
+                g_critical!("CorujaTaskMonitor::Gatherer","Failed to send request: The operation would block, but NNG_FLAG_NONBLOCK was specified");
             }
             nng::NNG_ECLOSED => {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: The socket is not open"
                 );
                 try_reconnect(socket, socket_addr);
             }
             nng::NNG_EINVAL => {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: An invalid set of flags was specified"
                 );
             }
             nng::NNG_EMSGSIZE => {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: The value of size is too large"
                 );
             }
             nng::NNG_ENOMEM => {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: Insufficient memory is available"
                 );
             }
             nng::NNG_ENOTSUP => {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: The protocol for socket does not support sending"
                 );
             }
             nng::NNG_ESTATE => {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: The socket cannot send data in this state"
                 );
             }
             nng::NNG_ETIMEDOUT => {
                 g_warning!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: No connection to Magpie within {:?}",
                     timeout
                 );
             }
             _ => {
                 g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to send request: Unknown error: {error_code}",
                 );
             }
@@ -467,55 +485,55 @@ fn make_request_with_timeout(
         Err(error_code) => {
             match error_code {
                 nng::NNG_EAGAIN => {
-                    g_critical!("MissionCenter::Gatherer","Failed to read message: The operation would block, but NNG_FLAG_NONBLOCK was specified");
+                    g_critical!("CorujaTaskMonitor::Gatherer","Failed to read message: The operation would block, but NNG_FLAG_NONBLOCK was specified");
                 }
                 nng::NNG_ECLOSED => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Failed to read message: The socket is not open"
                     );
                     try_reconnect(socket, socket_addr);
                 }
                 nng::NNG_EINVAL => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Failed to read message: An invalid set of flags was specified"
                     );
                 }
                 nng::NNG_EMSGSIZE => {
                     g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to read message: The received message did not fit in the size provided"
                 );
                 }
                 nng::NNG_ENOMEM => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Failed to read message: Insufficient memory is available"
                     );
                 }
                 nng::NNG_ENOTSUP => {
                     g_critical!(
-                    "MissionCenter::Gatherer",
+                    "CorujaTaskMonitor::Gatherer",
                     "Failed to read message: The protocol for socket does not support receiving"
                 );
                 }
                 nng::NNG_ESTATE => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Failed to read message: The socket cannot receive data in this state"
                     );
                 }
                 nng::NNG_ECONNRESET => {
                     g_warning!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Failed to read message: Magpie went away before answering"
                     );
                 }
                 nng::NNG_ETIMEDOUT => {
                     let timeouts = CONSECUTIVE_TIMEOUTS.fetch_add(1, Ordering::Relaxed) + 1;
                     g_warning!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Magpie did not answer within {:?} (timeout {} of {})",
                         timeout,
                         timeouts,
@@ -523,7 +541,7 @@ fn make_request_with_timeout(
                     );
 
                     if timeouts >= MAX_CONSECUTIVE_TIMEOUTS {
-                        g_critical!("MissionCenter::Gatherer", "Magpie is not responding");
+                        g_critical!("CorujaTaskMonitor::Gatherer", "Magpie is not responding");
                         CONSECUTIVE_TIMEOUTS.store(0, Ordering::Relaxed);
 
                         if std::env::var(ENV_MC_DEBUG_MAGPIE_PROCESS_SOCK).is_err() {
@@ -533,7 +551,7 @@ fn make_request_with_timeout(
                 }
                 _ => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Failed to read message: Unknown error: {error_code}",
                     );
                 }
@@ -546,7 +564,7 @@ fn make_request_with_timeout(
 
     if message.body().is_empty() {
         g_critical!(
-            "MissionCenter::Gatherer",
+            "CorujaTaskMonitor::Gatherer",
             "Failed to read response: Empty message"
         );
         return None;
@@ -556,7 +574,7 @@ fn make_request_with_timeout(
         Ok(r) => r,
         Err(e) => {
             g_critical!(
-                "MissionCenter::Gatherer",
+                "CorujaTaskMonitor::Gatherer",
                 "Error while decoding response: {:?}",
                 e
             );
@@ -566,7 +584,7 @@ fn make_request_with_timeout(
 
     if response.body.is_none() {
         g_critical!(
-            "MissionCenter::Gatherer",
+            "CorujaTaskMonitor::Gatherer",
             "Failed to read response: The response has no body"
         );
         return None;
@@ -601,8 +619,9 @@ impl Client {
             } else {
                 if is_flatpak() {
                     Arc::from(format!(
-                        "ipc://{}/magpie.ipc\0",
-                        flatpak_data_dir().display()
+                        "ipc://{}/magpie_{}.ipc\0",
+                        flatpak_data_dir().display(),
+                        random_string::<8>()
                     ))
                 } else {
                     Arc::from(format!("ipc:///tmp/magpie_{}.ipc\0", random_string::<8>()))
@@ -634,7 +653,7 @@ impl Client {
                         Ok(child) => child,
                         Err(e) => {
                             g_critical!(
-                                "MissionCenter::Gatherer",
+                                "CorujaTaskMonitor::Gatherer",
                                 "Failed to spawn Magpie process: {}",
                                 &e
                             );
@@ -655,7 +674,7 @@ impl Client {
 
                             if !stop_requested.load(Ordering::Relaxed) {
                                 g_critical!(
-                                    "MissionCenter::Gatherer",
+                                    "CorujaTaskMonitor::Gatherer",
                                     "Magpie process exited unexpectedly: {}. Restarting...",
                                     exit_status
                                 );
@@ -667,12 +686,12 @@ impl Client {
                             if RESTART_REQUESTED.swap(false, Ordering::Relaxed) {
                                 if is_flatpak() {
                                     g_warning!(
-                                        "MissionCenter::Gatherer",
+                                        "CorujaTaskMonitor::Gatherer",
                                         "Magpie is not responding and cannot be restarted under Flatpak"
                                     );
                                 } else {
                                     g_critical!(
-                                        "MissionCenter::Gatherer",
+                                        "CorujaTaskMonitor::Gatherer",
                                         "Killing unresponsive Magpie process"
                                     );
                                     let _ = child.kill();
@@ -684,7 +703,7 @@ impl Client {
                         }
                         Err(e) => {
                             g_critical!(
-                                "MissionCenter::Gatherer",
+                                "CorujaTaskMonitor::Gatherer",
                                 "Failed to wait for Gatherer process to stop: {}",
                                 &e
                             );
@@ -697,6 +716,8 @@ impl Client {
                 }
 
                 let _ = child.kill();
+                let _ = child.wait();
+                let _ = std::fs::remove_file(socket_addr[6..].trim_end_matches('\0'));
             })
         }
 
@@ -798,7 +819,7 @@ impl Client {
                 let Some(memory_response::memory_info::Response::Memory(memory)) = memory.response
                 else {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Unexpected response when getting memory",
                     );
                     return Default::default();
@@ -829,7 +850,7 @@ impl Client {
                     memory.response
                 else {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Unexpected response when getting memory devices",
                     );
                     return vec![];
@@ -874,17 +895,19 @@ impl Client {
             |_: Empty| { () }
         );
 
-        let Some(result) = result else { return Ok(()) };
+        let Some(result) = result else {
+            return Err(ErrorEjectFailed::default());
+        };
         match result {
             Ok(()) => Ok(()),
             Err(e) => match e.error {
                 Some(Error::Eject(e)) => Err(e),
                 _ => {
                     g_critical!(
-                        "MissionCenter::Gatherer",
+                        "CorujaTaskMonitor::Gatherer",
                         "Unexpected error response: {e:?}"
                     );
-                    Ok(())
+                    Err(ErrorEjectFailed::default())
                 }
             },
         }
@@ -1461,7 +1484,11 @@ impl Client {
         match make_request(request, &mut socket, self.socket_addr.as_ref())?.body {
             Some(ResponseBody::Script(script)) => script.response,
             body => {
-                g_critical!("MissionCenter::Gatherer", "Unexpected response: {:?}", body);
+                g_critical!(
+                    "CorujaTaskMonitor::Gatherer",
+                    "Unexpected response: {:?}",
+                    body
+                );
                 None
             }
         }

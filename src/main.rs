@@ -82,7 +82,7 @@ fn flatpak_data_dir() -> &'static Path {
 
     DATA_DIR
         .get_or_init(|| {
-            let path = user_home().join(".var/app/io.missioncenter.MissionCenter/data");
+            let path = user_home().join(".var/app/io.github.bulldozestore.CorujaTaskMonitor/data");
             std::fs::create_dir_all(&path).expect("Failed to create flatpak data directory");
             path
         })
@@ -462,7 +462,9 @@ pub fn show_error_dialog_and_exit(message: &str) -> ! {
         error_dialog.present(app_window.as_ref());
     });
 
-    loop {}
+    loop {
+        std::thread::park();
+    }
 }
 
 fn app_id(fallback: String) -> String {
@@ -496,7 +498,209 @@ fn app_id(fallback: String) -> String {
     app_id
 }
 
+fn parse_ini_key_value(line: &str) -> Option<(&str, &str)> {
+    let trimmed = line.trim();
+    if trimmed.is_empty()
+        || trimmed.starts_with('#')
+        || trimmed.starts_with(';')
+        || trimmed.starts_with('[')
+    {
+        return None;
+    }
+    let (key, val) = line.split_once('=')?;
+    let key = key.trim();
+    if key.is_empty() {
+        return None;
+    }
+    Some((key, val))
+}
+
+fn extract_ini_group_entries(content: &str, group_header: &str) -> Vec<(String, String)> {
+    let mut collecting = false;
+    let mut out = Vec::new();
+    let mut seen_keys = std::collections::HashSet::new();
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('[') && trimmed.ends_with(']') {
+            if collecting {
+                break;
+            }
+            if trimmed == group_header {
+                collecting = true;
+            }
+            continue;
+        }
+        if collecting {
+            if let Some((key, _)) = parse_ini_key_value(line) {
+                if seen_keys.insert(key.to_owned()) {
+                    out.push((key.to_owned(), line.to_owned()));
+                }
+            }
+        }
+    }
+    out
+}
+
+fn merge_ini_group(
+    existing: &str,
+    group_header: &str,
+    legacy_entries: &[(String, String)],
+) -> Option<String> {
+    if legacy_entries.is_empty() {
+        return None;
+    }
+
+    let mut lines: Vec<String> = existing.lines().map(ToOwned::to_owned).collect();
+    let mut group_start: Option<usize> = None;
+    let mut group_end: usize = lines.len();
+    let mut existing_keys = std::collections::HashSet::new();
+
+    for (idx, line) in lines.iter().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('[') && trimmed.ends_with(']') {
+            if group_start.is_some() {
+                group_end = idx;
+                break;
+            }
+            if trimmed == group_header {
+                group_start = Some(idx);
+            }
+            continue;
+        }
+        if group_start.is_some() {
+            if let Some((key, _)) = parse_ini_key_value(line) {
+                existing_keys.insert(key.to_owned());
+            }
+        }
+    }
+
+    let missing: Vec<String> = legacy_entries
+        .iter()
+        .filter(|(k, _)| !existing_keys.contains(k))
+        .map(|(_, full_line)| full_line.clone())
+        .collect();
+
+    if missing.is_empty() {
+        return None;
+    }
+
+    match group_start {
+        Some(_) => {
+            let mut insert_at = group_end;
+            while insert_at > 0 && lines[insert_at - 1].trim().is_empty() {
+                insert_at -= 1;
+            }
+            lines.splice(insert_at..insert_at, missing);
+        }
+        None => {
+            if !lines.is_empty() && !lines.last().is_some_and(|l| l.trim().is_empty()) {
+                lines.push(String::new());
+            }
+            lines.push(group_header.to_owned());
+            lines.extend(missing);
+        }
+    }
+
+    let mut result = lines.join("\n");
+    result.push('\n');
+    Some(result)
+}
+
+fn write_atomic_file(path: &std::path::Path, content: &str) -> std::io::Result<()> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or_else(|| std::path::Path::new("."));
+    std::fs::create_dir_all(parent)?;
+    let file_name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "keyfile".to_owned());
+    let tmp_path = parent.join(format!(".{file_name}.tmp.{}", std::process::id()));
+    if let Err(e) = std::fs::write(&tmp_path, content) {
+        let _ = std::fs::remove_file(&tmp_path);
+        return Err(e);
+    }
+    if let Err(e) = std::fs::rename(&tmp_path, path) {
+        let _ = std::fs::remove_file(&tmp_path);
+        return Err(e);
+    }
+    Ok(())
+}
+
+/// Migrates GSettings from `[io/missioncenter/MissionCenter]` into
+/// `[io/github/bulldozestore/CorujaTaskMonitor]` in keyfile-backed environments
+/// (Flatpak and native `GSETTINGS_BACKEND=keyfile`). Native `dconf` databases
+/// are intentionally not modified here.
+fn migrate_keyfile_at(new_keyfile: &std::path::Path, candidate_sources: &[PathBuf]) {
+    const NEW_GROUP: &str = "[io/github/bulldozestore/CorujaTaskMonitor]";
+    const OLD_GROUP: &str = "[io/missioncenter/MissionCenter]";
+
+    let existing_new = match std::fs::read_to_string(new_keyfile) {
+        Ok(c) => c,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        Err(e) => {
+            eprintln!(
+                "Failed to read settings file {}: {}",
+                new_keyfile.display(),
+                e
+            );
+            return;
+        }
+    };
+
+    let mut legacy_entries = Vec::new();
+    let mut seen_legacy_keys = std::collections::HashSet::new();
+    for source in candidate_sources {
+        let Ok(content) = std::fs::read_to_string(source) else {
+            continue;
+        };
+        for (k, line) in extract_ini_group_entries(&content, OLD_GROUP) {
+            if seen_legacy_keys.insert(k.clone()) {
+                legacy_entries.push((k, line));
+            }
+        }
+    }
+
+    let Some(updated) = merge_ini_group(&existing_new, NEW_GROUP, &legacy_entries) else {
+        return;
+    };
+
+    if let Err(e) = write_atomic_file(new_keyfile, &updated) {
+        eprintln!(
+            "Failed to migrate legacy settings to {}: {}",
+            new_keyfile.display(),
+            e
+        );
+    }
+}
+
+fn migrate_legacy_settings() {
+    let config_root = env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
+    let Some(config_root) = config_root else {
+        return;
+    };
+    let new_keyfile = config_root.join("glib-2.0/settings/keyfile");
+
+    let mut sources = Vec::new();
+    if let Some(home) = env::var_os("HOME").map(PathBuf::from) {
+        sources.push(
+            home.join(".var/app/io.missioncenter.MissionCenter/config/glib-2.0/settings/keyfile"),
+        );
+        sources.push(home.join(".config/glib-2.0/settings/keyfile"));
+    }
+    if new_keyfile.exists() {
+        sources.push(new_keyfile.clone());
+    }
+
+    migrate_keyfile_at(&new_keyfile, &sources);
+}
+
 fn main() {
+    migrate_legacy_settings();
+
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR).expect("Unable to bind the text domain");
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8")
         .expect("Unable to set the text domain encoding");
@@ -508,7 +712,7 @@ fn main() {
         PKGDATADIR.to_owned()
     };
 
-    let resources = gio::Resource::load(&format!("{gresource_dir}/missioncenter.gresource"))
+    let resources = gio::Resource::load(&format!("{gresource_dir}/coruja-task-monitor.gresource"))
         .expect("Could not load resources");
     gio::resources_register(&resources);
 
@@ -516,7 +720,7 @@ fn main() {
     let app = MissionCenterApplication::new(&app_id, &gio::ApplicationFlags::empty());
     // Keep the resource base path fixed so that icons bundled in the
     // GResource file are still found when a custom app-id is used.
-    app.set_resource_base_path(Some("/io/missioncenter/MissionCenter"));
+    app.set_resource_base_path(Some("/io/github/bulldozestore/CorujaTaskMonitor"));
     app.add_main_option(
         "app-id",
         glib::Char::from(b'a'),
@@ -530,4 +734,91 @@ fn main() {
 
     let exit_code = app.run();
     std::process::exit(exit_code.get() as _);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn temp_dir(label: &str) -> PathBuf {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "coruja_gsettings_test_{label}_{}_{nanos}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn migrates_when_new_file_missing_and_merges_partially_filled() {
+        let dir = temp_dir("merge");
+        let flatpak_src = dir.join("flatpak_keyfile");
+        let native_src = dir.join("native_keyfile");
+        let new_kf = dir.join("sub/keyfile");
+
+        std::fs::write(
+            &flatpak_src,
+            "[io/missioncenter/MissionCenter]\nwindow-width=1200\nwindow-height=800\nperformance-selected-page='cpu'\n",
+        )
+        .unwrap();
+        std::fs::write(
+            &native_src,
+            "[io/missioncenter/MissionCenter]\napps-page-hide-is-zero=true\n",
+        )
+        .unwrap();
+
+        // 1. New file nonexistent -> creates with all legacy keys
+        migrate_keyfile_at(&new_kf, &[flatpak_src.clone(), native_src.clone()]);
+        let c1 = std::fs::read_to_string(&new_kf).unwrap();
+        assert!(c1.contains("[io/github/bulldozestore/CorujaTaskMonitor]"));
+        assert!(c1.contains("window-width=1200"));
+        assert!(c1.contains("apps-page-hide-is-zero=true"));
+
+        // 2. Partially filled group with user-modified value + another group + comments
+        std::fs::write(
+            &new_kf,
+            "# keep comment\n[org/gtk/Settings]\nfont-name='Sans 10'\n\n[io/github/bulldozestore/CorujaTaskMonitor]\nwindow-width=999\n",
+        )
+        .unwrap();
+        migrate_keyfile_at(&new_kf, &[flatpak_src.clone(), native_src.clone()]);
+        let c2 = std::fs::read_to_string(&new_kf).unwrap();
+        assert!(c2.contains("# keep comment"));
+        assert!(c2.contains("[org/gtk/Settings]\nfont-name='Sans 10'"));
+        assert!(c2.contains("window-width=999"));
+        assert!(!c2.contains("window-width=1200"));
+        assert!(c2.contains("window-height=800"));
+        assert!(c2.contains("performance-selected-page='cpu'"));
+        assert!(c2.contains("apps-page-hide-is-zero=true"));
+
+        // 3. Repeated run is idempotent and leaves no .tmp files
+        migrate_keyfile_at(&new_kf, &[flatpak_src, native_src]);
+        let c3 = std::fs::read_to_string(&new_kf).unwrap();
+        assert_eq!(c2, c3);
+        let has_tmp = std::fs::read_dir(new_kf.parent().unwrap())
+            .unwrap()
+            .filter_map(Result::ok)
+            .any(|e| e.file_name().to_string_lossy().contains(".tmp."));
+        assert!(!has_tmp);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn handles_unreadable_or_unwritable_destination_gracefully() {
+        let dir = temp_dir("perm");
+        let src = dir.join("src_keyfile");
+        std::fs::write(
+            &src,
+            "[io/missioncenter/MissionCenter]\nwindow-width=1100\n",
+        )
+        .unwrap();
+        // Passing a directory path as new_keyfile triggers read error without panic
+        migrate_keyfile_at(&dir, &[src]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

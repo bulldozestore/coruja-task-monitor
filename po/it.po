@@ -3357,3 +3357,6 @@ msgstr "_Esci"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Sostieni il progetto con una donazione"

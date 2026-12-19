@@ -21,10 +21,10 @@ using Gtk 4.0;
 using Adw 1;
 
 template $MissionCenterWindow: Adw.ApplicationWindow {
-    width-request: 280;
+    width-request: 320;
     height-request: 400;
-    default-width: 880;
-    default-height: 560;
+    default-width: 1120;
+    default-height: 700;
     title: "Coruja Task Monitor";
     summary-mode: bind performance_page.summary-mode;
     collapse-threshold: 550;
@@ -60,7 +60,7 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                     }
                 }
 
-                title-widget: Adw.WindowTitle {
+                title-widget: Adw.WindowTitle sidebar_title {
                     title: "Coruja";
                 };
 
@@ -145,80 +145,79 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
         Adw.ToolbarView window_content {
             hexpand: true;
             [top]
-            Adw.HeaderBar header_bar {
-                [start]
-                ToggleButton toggle_sidebar_button {
-                    visible: false;
-                    action-name: "win.toggle-sidebar";
-                    icon-name: "sidebar-toggle-left-symbolic";
-                    tooltip-text: _("Toggle Sidebar");
+            Box {
+                orientation: vertical;
+
+                Adw.HeaderBar header_bar {
+                    show-title: true;
+
+                    [start]
+                    ToggleButton toggle_sidebar_button {
+                        visible: false;
+                        action-name: "win.toggle-sidebar";
+                        icon-name: "sidebar-toggle-left-symbolic";
+                        tooltip-text: _("Toggle Sidebar");
+                    }
+
+                    title-widget: Adw.WindowTitle {
+                        title: "Coruja Task Monitor";
+                    };
+
+                    [end]
+                    Box {
+                        spacing: 6;
+
+                        ToggleButton info_button {
+                            styles [
+                                "flat",
+                                "flipped",
+                            ]
+
+                            icon-name: "sidebar-toggle-left-symbolic";
+                            visible: bind template.info-button-visible;
+                            active: false;
+                            tooltip-text: _("Toggle Device Information");
+                        }
+
+                        Button system_about {
+                            action-name: "app.system-about";
+                            tooltip-text: _("System Information");
+                            icon-name: "info-outline-symbolic";
+                        }
+
+                        MenuButton menu_button {
+                            icon-name: "open-menu-symbolic";
+                            tooltip-text: _("Main Menu");
+                            menu-model: primary_menu;
+                            primary: true;
+                        }
+                    }
                 }
 
-                title-widget: Stack header_stack {
-                    transition-type: crossfade;
-                    hhomogeneous: false;
+                Box header_nav_bar {
+                    orientation: horizontal;
+                    spacing: 12;
+                    margin-start: 12;
+                    margin-end: 12;
+                    margin-top: 4;
+                    margin-bottom: 6;
 
-                    StackPage {
-                        name: "view-switcher";
-
-                        child: Adw.ViewSwitcher header_tabs {
-                            halign: center;
-                            policy: wide;
-                            stack: stack;
-                        };
+                    Adw.ViewSwitcher header_tabs {
+                        halign: start;
+                        policy: narrow;
+                        stack: stack;
                     }
 
-                    StackPage {
-                        name: "search-entry";
-
-                        child: Adw.Clamp {
-                            orientation: horizontal;
-                            hexpand: true;
-                            maximum-size: 400;
-
-                            child: SearchEntry header_search_entry {
-                                placeholder-text: _("Type a name or PID to search");
-                            };
-                        };
-                    }
-                };
-
-                [end]
-                Box {
-                    ToggleButton info_button {
-                        styles [
-                            "flat",
-                            "flipped",
-                        ]
-
-                        icon-name: "sidebar-toggle-left-symbolic";
-                        visible: bind template.info-button-visible;
-                        active: false;
-                        tooltip-text: _("Toggle Device Information");
+                    Box {
+                        hexpand: true;
                     }
 
-                    ToggleButton search_button {
-                        styles [
-                            "flat",
-                        ]
-
-                        action-name: "win.toggle-search";
-                        icon-name: "system-search-symbolic";
-                        visible: bind template.search-button-visible;
-                        tooltip-text: _("Search");
-                    }
-
-                    Button system_about {
-                        action-name: "app.system-about";
-                        tooltip-text: _("System Information");
-                        icon-name: "info-outline-symbolic";
-                    }
-
-                    MenuButton menu_button {
-                        icon-name: "open-menu-symbolic";
-                        tooltip-text: _("Main Menu");
-                        menu-model: primary_menu;
-                        primary: true;
+                    SearchEntry header_search_entry {
+                        placeholder-text: _("Search");
+                        width-chars: 18;
+                        max-width-chars: 28;
+                        valign: center;
+                        sensitive: bind template.search-entry-sensitive;
                     }
                 }
             }
@@ -278,15 +277,28 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                         ]
                     }
 
-                    LinkButton {
-                        label: _("♥ Support");
-                        uri: "https://corujataskmonitor.pages.dev";
-                        tooltip-text: _("Support Coruja Task Monitor");
+                    LinkButton support_button {
+                        uri: "https://ko-fi.com/bulldozestore";
+                        tooltip-text: _("Support the project with a donation");
 
                         styles [
                             "caption",
                             "pill",
+                            "coruja-support-pill",
                         ]
+
+                        child: Box {
+                            spacing: 6;
+
+                            Image {
+                                icon-name: "coruja-heart-symbolic";
+                                pixel-size: 14;
+                            }
+
+                            Label {
+                                label: _("Support the project with a donation");
+                            }
+                        };
                     }
                 }
             };

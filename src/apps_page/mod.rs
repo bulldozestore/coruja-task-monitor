@@ -43,7 +43,7 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/apps_page/page.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/apps_page/page.ui")]
     pub struct AppsPage {
         #[template_child]
         pub h1: TemplateChild<gtk::Label>,
@@ -169,7 +169,7 @@ mod imp {
                         .and_then(|model| model.downcast::<gtk::SingleSelection>().ok())
                     else {
                         g_critical!(
-                            "MissionCenter::AppsPage",
+                            "CorujaTaskMonitor::AppsPage",
                             "Failed to get model for `collapse-all` action"
                         );
                         return;
@@ -209,6 +209,7 @@ mod imp {
                 .insert_action_group("apps-page", Some(&page_actions));
 
             let process_actions = gio::SimpleActionGroup::new();
+            process_actions.add_action(&actions::action_end(&self.table_view));
             process_actions.add_action(&actions::action_stop(&self.table_view));
             process_actions.add_action(&actions::action_force_stop(&self.table_view));
             process_actions.add_action(&actions::action_suspend(&self.table_view));
@@ -229,13 +230,19 @@ mod imp {
                 None,
                 None::<[_; 0]>,
             );
-            self.table_view.imp().set_second_section_visible(false);
+            let show_processes = crate::settings!().boolean("apps-page-show-processes");
+            self.show_processes_button.set_active(show_processes);
+            self.table_view
+                .imp()
+                .set_second_section_visible(show_processes);
 
             self.show_processes_button.connect_toggled({
                 let table_view = self.table_view.downgrade();
                 move |btn| {
+                    let active = btn.is_active();
+                    let _ = crate::settings!().set_boolean("apps-page-show-processes", active);
                     if let Some(tv) = table_view.upgrade() {
-                        tv.imp().set_second_section_visible(btn.is_active());
+                        tv.imp().set_second_section_visible(active);
                     }
                 }
             });
@@ -282,17 +289,17 @@ impl AppsPage {
             row_sorter.changed(gtk::SorterChange::Different)
         }
 
-        if readings.network_stats_error.is_some() {
-            imp.table_view
-                .get()
-                .imp()
-                .network_usage_column
-                .set_visible(false);
-        }
+        imp.table_view
+            .get()
+            .imp()
+            .network_usage_column
+            .set_visible(readings.network_stats_error.is_none());
 
-        if readings.mem_info.swap_total == 0 {
-            imp.table_view.get().imp().swap_column.set_visible(false);
-        }
+        imp.table_view
+            .get()
+            .imp()
+            .swap_column
+            .set_visible(readings.mem_info.swap_total > 0);
 
         true
     }

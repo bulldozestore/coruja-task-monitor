@@ -3171,3 +3171,6 @@ msgstr "_Ukončit"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}b/s {}: {} {}b/s"
+
+msgid "Support the project with a donation"
+msgstr "Podpořte projekt darem"

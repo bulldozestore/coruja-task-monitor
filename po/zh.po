@@ -3274,3 +3274,6 @@ msgstr "退出(_Q)"
 
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "通过捐赠支持项目"

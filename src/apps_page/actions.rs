@@ -84,6 +84,94 @@ macro_rules! new_action {
     }};
 }
 
+pub fn action_end(column_view_frame: &TableView) -> gio::SimpleAction {
+    use crate::i18n::{i18n, i18n_f};
+
+    let action = gio::SimpleAction::new("end", None);
+
+    let selected_item = column_view_frame.selected_item();
+    action.set_enabled(
+        selected_item.content_type() == ContentType::Process
+            || selected_item.content_type() == ContentType::App,
+    );
+
+    column_view_frame.connect_selected_item_notify({
+        let action = action.downgrade();
+        move |column_view| {
+            let Some(action) = action.upgrade() else {
+                return;
+            };
+            let selected_item = column_view.selected_item();
+            action.set_enabled(
+                selected_item.content_type() == ContentType::Process
+                    || selected_item.content_type() == ContentType::App,
+            );
+        }
+    });
+
+    action.connect_activate({
+        let column_view = column_view_frame.downgrade();
+        move |_action, _| {
+            let Some(column_view) = column_view.upgrade() else {
+                return;
+            };
+
+            let selected_item = column_view.selected_item();
+            let content_type = selected_item.content_type();
+            if content_type != ContentType::Process && content_type != ContentType::App {
+                return;
+            }
+
+            let name = selected_item.name();
+            let pids = match content_type {
+                ContentType::Process => vec![selected_item.pid()],
+                ContentType::App => app_pids(&selected_item),
+                _ => return,
+            };
+            if pids.is_empty() {
+                return;
+            }
+
+            let body = if content_type == ContentType::Process {
+                i18n_f(
+                    "Do you want to end \"{}\" (PID {})?",
+                    &[&name, &selected_item.pid().to_string()],
+                )
+            } else {
+                i18n_f(
+                    "Do you want to end \"{}\" and its {} process(es)?",
+                    &[&name, &pids.len().to_string()],
+                )
+            };
+
+            let dialog = adw::AlertDialog::new(Some(&i18n("End Process")), Some(&body));
+            dialog.add_responses(&[
+                ("cancel", &i18n("Cancel")),
+                ("end", &i18n("End Process")),
+                ("force", &i18n("Force End")),
+            ]);
+            dialog.set_response_appearance("end", adw::ResponseAppearance::Suggested);
+            dialog.set_response_appearance("force", adw::ResponseAppearance::Destructive);
+            dialog.set_default_response(Some("end"));
+            dialog.set_close_response("cancel");
+
+            dialog.connect_response(None, move |_, response| {
+                if let Ok(magpie_client) = crate::app!().sys_info() {
+                    match response {
+                        "end" => magpie_client.terminate_processes(pids.clone()),
+                        "force" => magpie_client.kill_processes(pids.clone()),
+                        _ => {}
+                    }
+                }
+            });
+
+            dialog.present(Some(&column_view));
+        }
+    });
+
+    action
+}
+
 pub fn action_stop(column_view_frame: &TableView) -> gio::SimpleAction {
     new_action!("stop", column_view_frame, terminate_processes)
 }

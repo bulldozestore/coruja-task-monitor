@@ -3394,3 +3394,6 @@ msgstr "बंद करें (_Q)"
 
 #~ msgid "More info"
 #~ msgstr "और जानकारी"
+
+msgid "Support the project with a donation"
+msgstr "दान के साथ परियोजना का समर्थन करें"

@@ -3127,3 +3127,6 @@ msgstr "_Avslutt"
 #, fuzzy
 #~ msgid "{}: {} {}bps {}: {} {}bps"
 #~ msgstr "{}: {} {}bps {}: {} {}bps"
+
+msgid "Support the project with a donation"
+msgstr "Støtt prosjektet med en donasjon"

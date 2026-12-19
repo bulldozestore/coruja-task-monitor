@@ -2915,3 +2915,6 @@ msgstr "Çı_k"
 
 #~ msgid "bps"
 #~ msgstr "bps"
+
+msgid "Support the project with a donation"
+msgstr "Projeyi bağışla destekleyin"
