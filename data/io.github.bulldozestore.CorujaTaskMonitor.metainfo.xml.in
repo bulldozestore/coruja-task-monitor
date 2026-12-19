@@ -1,18 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
-    <id>io.missioncenter.MissionCenter</id>
-    <name>Mission Center</name>
-    <developer id="io.missioncenter">
-        <name>Mission Center Developers</name>
+    <id>io.github.bulldozestore.CorujaTaskMonitor</id>
+    <name>Coruja Task Monitor</name>
+    <developer id="io.github.bulldozestore">
+        <name>bulldozestore</name>
     </developer>
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>GPL-3.0-or-later</project_license>
 
-    <url type="homepage">https://missioncenter.io</url>
-    <url type="bugtracker">https://gitlab.com/mission-center-devs/mission-center/-/issues</url>
-    <url type="translate">https://hosted.weblate.org/projects/mission-center/mission-center</url>
-    <url type="vcs-browser">https://gitlab.com/mission-center-devs/mission-center/</url>
-    <url type="donation">https://opencollective.com/mission-center/</url>
+    <url type="homepage">https://github.com/bulldozestore/coruja-task-monitor</url>
+    <url type="bugtracker">https://github.com/bulldozestore/coruja-task-monitor/issues</url>
+    <url type="vcs-browser">https://github.com/bulldozestore/coruja-task-monitor</url>
 
     <summary>Monitor system resource usage</summary>
     <description>
@@ -49,8 +47,8 @@
     </description>
 
     <branding>
-        <color type="primary" scheme_preference="light">#91b3c3</color>
-        <color type="primary" scheme_preference="dark">#071f2b</color>
+        <color type="primary" scheme_preference="light">#00A896</color>
+        <color type="primary" scheme_preference="dark">#0A3348</color>
     </branding>
 
     <recommends>
@@ -105,7 +103,7 @@
 
     <content_rating type="oars-1.1"/>
     <translation type="gettext">missioncenter</translation>
-    <launchable type="desktop-id">io.missioncenter.MissionCenter.desktop</launchable>
+    <launchable type="desktop-id">io.github.bulldozestore.CorujaTaskMonitor.desktop</launchable>
 
     <releases>
         <release version="1.2.0" date="2026-07-24">

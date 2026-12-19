@@ -139,7 +139,7 @@ fn configure_sorting(table_view: &TableView, settings: &gio::Settings) {
         255 => return,
         _ => {
             g_critical!(
-                "MissionCenter::ProcessTree",
+                "CorujaTaskMonitor::ProcessTree",
                 "Unknown column sorting order retrieved from settings, sorting in ascending order as a fallback"
             );
             gtk::SortType::Ascending

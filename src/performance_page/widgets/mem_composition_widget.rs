@@ -398,7 +398,7 @@ mod imp {
                 Some(native) => native,
                 None => {
                     g_critical!(
-                        "MissionCenter::MemoryCompositionWidget",
+                        "CorujaTaskMonitor::MemoryCompositionWidget",
                         "Failed to get native"
                     );
                     return;
@@ -409,7 +409,7 @@ mod imp {
                 Some(surface) => surface,
                 None => {
                     g_critical!(
-                        "MissionCenter::MemoryCompositionWidget",
+                        "CorujaTaskMonitor::MemoryCompositionWidget",
                         "Failed to get surface"
                     );
                     return;

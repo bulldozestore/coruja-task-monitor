@@ -298,7 +298,7 @@ fn update_app(
         clear_children(&list);
 
         g_critical!(
-            "MissionCenter::AppsPage",
+            "CorujaTaskMonitor::AppsPage",
             "Failed to find primary PID for app {}",
             app.name
         );

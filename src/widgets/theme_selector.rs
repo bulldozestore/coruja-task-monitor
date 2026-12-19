@@ -29,7 +29,9 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::ThemeSelector)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/widgets/theme_selector.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/widgets/theme_selector.ui"
+    )]
     pub struct ThemeSelector {
         #[property(get = Self::action_name, set = Self::set_action_name, type = glib::GString)]
         action_name: Cell<glib::GString>,

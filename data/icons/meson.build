@@ -1,4 +1,4 @@
-application_id = 'io.missioncenter.MissionCenter'
+application_id = 'io.github.bulldozestore.CorujaTaskMonitor'
 
 icon_512_dir = join_paths('hicolor', '512x512', 'apps')
 install_data(

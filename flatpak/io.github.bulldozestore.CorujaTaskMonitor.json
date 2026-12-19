@@ -1,9 +1,9 @@
 {
-  "app-id": "io.missioncenter.MissionCenter",
+  "app-id": "io.github.bulldozestore.CorujaTaskMonitor",
   "runtime": "org.gnome.Platform",
   "runtime-version": "51",
   "sdk": "org.gnome.Sdk",
-  "command": "missioncenter",
+  "command": "coruja-task-monitor",
   "build-options": {
     "no-debuginfo": true,
     "append-path": "/app/rust-toolchain-glibc/cargo/bin",
@@ -224,17 +224,17 @@
       ]
     },
     {
-      "name": "missioncenter",
+      "name": "coruja-task-monitor",
       "buildsystem": "meson",
       "builddir": true,
       "config-opts": [
         "-Dbuildtype=release",
         "-Db_lto=true",
         "-Dflatpak=true",
-        "-Dcargo_env='CARGO_HOME=/run/build/missioncenter/cargo'"
+        "-Dcargo_env='CARGO_HOME=/run/build/coruja-task-monitor/cargo'"
       ],
       "post-install": [
-        "strip /app/bin/missioncenter"
+        "strip /app/bin/coruja-task-monitor"
       ],
       "build-options": {
         "env": {
@@ -264,8 +264,8 @@
           "buildsystem": "simple",
           "build-commands": [
             "rustc -C opt-level=3 -C linker=clang -C link-arg=-fuse-ld=lld -C linker-plugin-lto -C codegen-units=1 src/magpie_client/spawner.rs",
-            "install -v -p -m 755 spawner /app/bin/missioncenter-spawner",
-            "strip /app/bin/missioncenter-spawner"
+            "install -v -p -m 755 spawner /app/bin/coruja-spawner",
+            "strip /app/bin/coruja-spawner"
           ],
           "sources": [
             {
@@ -281,12 +281,12 @@
             "rm -rf subprojects/magpie/target",
             "mkdir -p subprojects/magpie/target/release/build/native && cp -ar nvtop-* subprojects/magpie/target/release/build/native/",
             "/app/bin/proot -b /app/rust-toolchain-glibc:/opt/rust -b /app/clang-glibc:/opt/clang -b $PWD:/build-dir -R /app/rootfs-glibc /bin/sh -c 'cd /build-dir/subprojects/magpie && env PATH=/opt/rust/cargo/bin:/opt/clang/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin env RUSTUP_HOME=/opt/rust/rustup env CC=clang env CXX=clang++ env CFLAGS=-flto env CXXFLAGS=-flto cargo build --offline --release'",
-            "install -v -p -m 755 subprojects/magpie/target/release/magpie /app/bin/missioncenter-magpie-glibc",
+            "install -v -p -m 755 subprojects/magpie/target/release/magpie /app/bin/coruja-magpie-glibc",
             "",
-            "strip /app/bin/missioncenter-magpie-glibc",
+            "strip /app/bin/coruja-magpie-glibc",
             "",
             "sh -c 'cd subprojects/magpie/platform-linux/hwdb && ./generate_hwdb.py -o . 20-pci-vendor-model.hwdb 20-usb-vendor-model.hwdb 30-linuxhw-wifi.hwdb'",
-            "mkdir /app/share/missioncenter/ && mv subprojects/magpie/platform-linux/hwdb/hw.db /app/share/missioncenter/"
+            "mkdir /app/share/coruja-task-monitor/ && mv subprojects/magpie/platform-linux/hwdb/hw.db /app/share/coruja-task-monitor/"
           ],
           "sources": [
             {

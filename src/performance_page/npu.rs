@@ -40,7 +40,7 @@ mod imp {
     #[derive(Properties)]
     #[properties(wrapper_type = super::PerformancePageNpu)]
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/npu.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/npu.ui")]
     pub struct PerformancePageNpu {
         #[template_child]
         pub title_npu_name: TemplateChild<gtk::Label>,
@@ -319,7 +319,7 @@ mod imp {
             Self::configure_context_menu(&this);
 
             let sidebar_content_builder = gtk::Builder::from_resource(
-                "/io/missioncenter/MissionCenter/ui/performance_page/npu_details.ui",
+                "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/npu_details.ui",
             );
 
             let _ = self.infobar_content.set(

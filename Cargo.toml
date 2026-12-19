@@ -1,5 +1,5 @@
 [package]
-name = "missioncenter"
+name = "coruja-task-monitor"
 version = "1.2.0"
 authors = [
     "Jan Luca <janluca.oster@proton.me>",

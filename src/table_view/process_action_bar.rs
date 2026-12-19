@@ -27,7 +27,9 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/table_view/process_action_bar.ui")]
+    #[template(
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/table_view/process_action_bar.ui"
+    )]
     pub struct ProcessActionBar {
         #[template_child]
         pub stop_label: TemplateChild<gtk::Label>,

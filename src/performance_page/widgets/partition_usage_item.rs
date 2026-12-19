@@ -42,7 +42,7 @@ mod imp {
 
     #[derive(gtk::CompositeTemplate, Default)]
     #[template(
-        resource = "/io/missioncenter/MissionCenter/ui/performance_page/disk_partition_usage_item.ui"
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/disk_partition_usage_item.ui"
     )]
     pub struct PartitionUsageItem {
         #[template_child]
@@ -206,7 +206,7 @@ impl PartitionUsageItem {
             match (info.size, info.used) {
                 (Some(0), _) => {
                     g_warning!(
-                        "MissionCenter::PartitionUsageItem",
+                        "CorujaTaskMonitor::PartitionUsageItem",
                         "Partition {} has size 0, cannot calculate usage percentage",
                         info.devname
                     );

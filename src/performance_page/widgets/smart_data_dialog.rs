@@ -39,7 +39,7 @@ mod imp {
 
     #[derive(Default, gtk::CompositeTemplate)]
     #[template(
-        resource = "/io/missioncenter/MissionCenter/ui/performance_page/disk_smart_data_dialog.ui"
+        resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/performance_page/disk_smart_data_dialog.ui"
     )]
     pub struct SmartDataDialog {
         #[template_child]
@@ -94,7 +94,10 @@ mod imp {
                 self.last_updated
                     .set_text(&i18n_f("{} ago", &[&last_updated_nice]));
             } else {
-                g_critical!("MissionCenter::SMARTDialog", "Time somehow went backwards");
+                g_critical!(
+                    "CorujaTaskMonitor::SMARTDialog",
+                    "Time somehow went backwards"
+                );
                 self.last_updated.set_text(&i18n("Unknown"));
             }
 
@@ -350,7 +353,7 @@ mod imp {
                     Some(cell) => cell,
                     None => {
                         g_critical!(
-                            "MissionCenter::SMARTDialog",
+                            "CorujaTaskMonitor::SMARTDialog",
                             "Failed to obtain GtkColumnViewCell from list item"
                         );
                         return;
@@ -364,7 +367,7 @@ mod imp {
                     Some(model_item) => model_item,
                     None => {
                         g_critical!(
-                            "MissionCenter::SMARTDialog",
+                            "CorujaTaskMonitor::SMARTDialog",
                             "Failed to obtain SmartDialogRow item from GtkColumnViewCell"
                         );
                         return;
@@ -376,7 +379,7 @@ mod imp {
                     Some(label) => label,
                     None => {
                         g_critical!(
-                            "MissionCenter::SMARTDialog",
+                            "CorujaTaskMonitor::SMARTDialog",
                             "Failed to obtain child GtkLabel from GtkColumnViewCell"
                         );
                         return;
@@ -403,7 +406,7 @@ mod imp {
                     Some(cell) => cell,
                     None => {
                         g_critical!(
-                            "MissionCenter::SMARTDialog",
+                            "CorujaTaskMonitor::SMARTDialog",
                             "Failed to obtain GtkColumnViewCell from list item"
                         );
                         return;
@@ -417,7 +420,7 @@ mod imp {
                     Some(model_item) => model_item,
                     None => {
                         g_critical!(
-                            "MissionCenter::SMARTDialog",
+                            "CorujaTaskMonitor::SMARTDialog",
                             "Failed to obtain SmartDialogRow item from GtkColumnViewCell"
                         );
                         return;
@@ -429,7 +432,7 @@ mod imp {
                     Some(label) => label,
                     None => {
                         g_critical!(
-                            "MissionCenter::SMARTDialog",
+                            "CorujaTaskMonitor::SMARTDialog",
                             "Failed to obtain child GtkLabel from GtkColumnViewCell"
                         );
                         return;

@@ -33,7 +33,7 @@ macro_rules! connect_switch_to_setting_impl {
             move |switch_row| {
                 if let Err(e) = settings!().set_boolean($setting, switch_row.is_active()) {
                     gtk::glib::g_critical!(
-                        "MissionCenter::Preferences",
+                        "CorujaTaskMonitor::Preferences",
                         "Failed to set {} setting: {}",
                         $setting,
                         e
@@ -59,7 +59,7 @@ macro_rules! connect_toggle_pair_to_setting_impl {
                 let truthy_active = active_toggle.as_ref() == Some(&toggle_truthy);
                 if let Err(e) = settings!().set_boolean($setting, truthy_active) {
                     gtk::glib::g_critical!(
-                        "MissionCenter::Preferences",
+                        "CorujaTaskMonitor::Preferences",
                         "Failed to set {} setting: {}",
                         $setting,
                         e
@@ -78,7 +78,7 @@ mod imp {
     use super::*;
 
     #[derive(gtk::CompositeTemplate)]
-    #[template(resource = "/io/missioncenter/MissionCenter/ui/preferences/window.ui")]
+    #[template(resource = "/io/github/bulldozestore/CorujaTaskMonitor/ui/preferences/window.ui")]
     pub struct PreferencesDialog {}
 
     impl Default for PreferencesDialog {

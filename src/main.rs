@@ -82,7 +82,7 @@ fn flatpak_data_dir() -> &'static Path {
 
     DATA_DIR
         .get_or_init(|| {
-            let path = user_home().join(".var/app/io.missioncenter.MissionCenter/data");
+            let path = user_home().join(".var/app/io.github.bulldozestore.CorujaTaskMonitor/data");
             std::fs::create_dir_all(&path).expect("Failed to create flatpak data directory");
             path
         })
@@ -498,7 +498,45 @@ fn app_id(fallback: String) -> String {
     app_id
 }
 
+fn migrate_legacy_settings() {
+    let config_root = env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|| env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")));
+    let Some(config_root) = config_root else {
+        return;
+    };
+
+    let new_keyfile = config_root.join("glib-2.0/settings/keyfile");
+    if new_keyfile.exists() {
+        return;
+    }
+
+    let Some(home) = env::var_os("HOME").map(PathBuf::from) else {
+        return;
+    };
+    let old_keyfile =
+        home.join(".var/app/io.missioncenter.MissionCenter/config/glib-2.0/settings/keyfile");
+    if !old_keyfile.exists() {
+        return;
+    }
+
+    let Ok(content) = std::fs::read_to_string(&old_keyfile) else {
+        return;
+    };
+
+    let migrated = content.replace(
+        "[io/missioncenter/MissionCenter]",
+        "[io/github/bulldozestore/CorujaTaskMonitor]",
+    );
+    if let Some(parent) = new_keyfile.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    let _ = std::fs::write(&new_keyfile, migrated);
+}
+
 fn main() {
+    migrate_legacy_settings();
+
     bindtextdomain(GETTEXT_PACKAGE, LOCALEDIR).expect("Unable to bind the text domain");
     bind_textdomain_codeset(GETTEXT_PACKAGE, "UTF-8")
         .expect("Unable to set the text domain encoding");
@@ -510,7 +548,7 @@ fn main() {
         PKGDATADIR.to_owned()
     };
 
-    let resources = gio::Resource::load(&format!("{gresource_dir}/missioncenter.gresource"))
+    let resources = gio::Resource::load(&format!("{gresource_dir}/coruja-task-monitor.gresource"))
         .expect("Could not load resources");
     gio::resources_register(&resources);
 
@@ -518,7 +556,7 @@ fn main() {
     let app = MissionCenterApplication::new(&app_id, &gio::ApplicationFlags::empty());
     // Keep the resource base path fixed so that icons bundled in the
     // GResource file are still found when a custom app-id is used.
-    app.set_resource_base_path(Some("/io/missioncenter/MissionCenter"));
+    app.set_resource_base_path(Some("/io/github/bulldozestore/CorujaTaskMonitor"));
     app.add_main_option(
         "app-id",
         glib::Char::from(b'a'),

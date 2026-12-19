@@ -1,4 +1,4 @@
-project('missioncenter',
+project('coruja-task-monitor',
         'rust', 'c',
           version: '1.2.0',
     meson_version: '>= 0.63.0',

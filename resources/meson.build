@@ -60,7 +60,7 @@ blueprints = custom_target('blueprints',
 )
 
 gnome.compile_resources('missioncenter',
-  'missioncenter.gresource.xml',
+  'coruja-task-monitor.gresource.xml',
   gresource_bundle: true,
   install: true,
   install_dir: pkgdatadir,

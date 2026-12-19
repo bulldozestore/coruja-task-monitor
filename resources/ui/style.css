@@ -95,18 +95,44 @@ grid.layout-grid picture {
 }
 
 /* Coruja Task Monitor Brand & Traffic-Light Bars */
+@define-color coruja_petrol #0A3348;
+@define-color coruja_emerald #00A896;
+@define-color coruja_amber #F2A72B;
+@define-color coruja_danger #E05252;
+
+window.mission-center-window {
+    --accent-bg-color: @coruja_emerald;
+    --accent-fg-color: #ffffff;
+}
+
 progressbar.coruja-ok > trough > progress {
-    background-color: #00a896;
+    background-color: @coruja_emerald;
 }
 
 progressbar.coruja-warn > trough > progress {
-    background-color: #f2a72b;
+    background-color: @coruja_amber;
 }
 
 progressbar.coruja-crit > trough > progress {
-    background-color: #e05252;
+    background-color: @coruja_danger;
 }
 
 .navigation-sidebar row:selected {
-    box-shadow: inset 3px 0 0 0 #00a896;
+    background-color: alpha(@coruja_emerald, 0.14);
+    box-shadow: inset 3px 0 0 0 @coruja_emerald;
+}
+
+linkbutton.coruja-support-pill,
+button.coruja-support-pill {
+    background-color: alpha(@coruja_amber, 0.90);
+    color: @coruja_petrol;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 9999px;
+    text-decoration: none;
+}
+
+linkbutton.coruja-support-pill:hover,
+button.coruja-support-pill:hover {
+    background-color: @coruja_amber;
 }

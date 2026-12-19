@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-    <gresource prefix="/io/missioncenter/MissionCenter/icons/scalable/actions/">
+    <gresource prefix="/io/github/bulldozestore/CorujaTaskMonitor/icons/scalable/actions/">
         <file preprocess="xml-stripblanks">app-background-symbolic.svg</file>
         <file preprocess="xml-stripblanks">application-x-executable.svg</file>
         <file preprocess="xml-stripblanks">arrow-circular-top-right-symbolic.svg</file>
@@ -33,7 +33,7 @@
         <file preprocess="xml-stripblanks">ruler-angled-symbolic.svg</file>
     </gresource>
 
-    <gresource prefix="/io/missioncenter/MissionCenter">
+    <gresource prefix="/io/github/bulldozestore/CorujaTaskMonitor">
         <file preprocess="xml-stripblanks">line-dashed-disk.svg</file>
         <file preprocess="xml-stripblanks">line-dashed-gpu.svg</file>
         <file preprocess="xml-stripblanks">line-dashed-mem.svg</file>
