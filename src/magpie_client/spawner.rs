@@ -37,19 +37,28 @@ extern "C" fn on_sigusr1(_: i32) {
     TERMINATE_CHILD.store(true, Ordering::Relaxed);
 }
 
-fn main() {
-    #[cfg(target_os = "linux")]
+#[cfg(target_os = "linux")]
+fn setup_parent_death_watch() -> Result<(), &'static str> {
     unsafe {
         let initial_ppid = getppid();
         if signal(SIGUSR1, on_sigusr1 as *const extern "C" fn(i32) as usize) == SIG_ERR {
-            eprintln!("Warning: failed to install SIGUSR1 handler in spawner");
+            return Err("failed to install SIGUSR1 handler in spawner");
         }
         if prctl(PR_SET_PDEATHSIG, SIGUSR1) != 0 {
-            eprintln!("Warning: failed to set PR_SET_PDEATHSIG in spawner");
+            return Err("failed to set PR_SET_PDEATHSIG in spawner");
         }
         if getppid() != initial_ppid {
-            return;
+            return Err("parent process exited during spawner initialization");
         }
+    }
+    Ok(())
+}
+
+fn main() {
+    #[cfg(target_os = "linux")]
+    if let Err(reason) = setup_parent_death_watch() {
+        eprintln!("Error: {reason}");
+        std::process::exit(1);
     }
 
     let mut child = match std::process::Command::new("/usr/bin/flatpak-spawn")
@@ -82,6 +91,13 @@ fn main() {
         std::thread::sleep(Duration::from_millis(100));
     }
 
-    let _ = child.kill();
-    let _ = child.wait();
+    if let Err(e) = child.kill() {
+        if e.kind() != std::io::ErrorKind::InvalidInput {
+            eprintln!("Error killing child process in spawner: {}", e);
+        }
+    }
+    if let Err(e) = child.wait() {
+        eprintln!("Error waiting for terminated child process in spawner: {}", e);
+        std::process::exit(1);
+    }
 }

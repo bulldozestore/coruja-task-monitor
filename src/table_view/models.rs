@@ -40,23 +40,30 @@ pub fn update_app_icons(
     app_icons: &mut HashMap<u32, LightCachedIcon>,
 ) {
     use gtk::glib::g_debug;
+    use std::collections::HashSet;
 
     app_icons.clear();
 
     let mut apps: Vec<&App> = app_map.values().collect();
     apps.sort_by(|a, b| a.id.cmp(&b.id));
 
+    let mut ambiguous_pids = HashSet::new();
     for app in apps {
         let icon = LightCachedIcon::AppCachedKey(app.id.clone(), 16);
         for pid in &app.pids {
+            if ambiguous_pids.contains(pid) {
+                continue;
+            }
             if let Some(prev) = app_icons.get(pid) {
                 if prev != &icon {
                     g_debug!(
                         "CorujaTaskMonitor::ProcessTree",
-                        "PID {} matched multiple apps; keeping deterministic owner over {}",
+                        "PID {} matched multiple apps (including {}); falling back to generic icon",
                         pid,
                         app.id
                     );
+                    app_icons.remove(pid);
+                    ambiguous_pids.insert(*pid);
                 }
                 continue;
             }
@@ -373,7 +380,7 @@ fn update_process(
     process: &Process,
     row_model: RowModel,
     app_icons: &HashMap<u32, LightCachedIcon>,
-    icon: &LightCachedIcon,
+    fallback_icon: &LightCachedIcon,
     use_merged_stats: bool,
     section_type: SectionType,
     parent_service: Option<&Service>,
@@ -385,13 +392,8 @@ fn update_process(
         &process.usage_stats
     };
 
-    let icon = if let Some(icon) = app_icons.get(&process.pid) {
-        icon
-    } else {
-        icon
-    };
-
-    row_model.imp().set_light_icon(icon.clone());
+    let row_icon = app_icons.get(&process.pid).unwrap_or(fallback_icon);
+    row_model.imp().set_light_icon(row_icon.clone());
 
     set_stats(&row_model, usage_stats);
     if let Some(parent_service) = parent_service {
@@ -406,7 +408,7 @@ fn update_process(
             process.children.clone().drain(..).collect(),
             &row_model.children(),
             app_icons,
-            icon,
+            fallback_icon,
             use_merged_stats,
             section_type,
             parent_service,

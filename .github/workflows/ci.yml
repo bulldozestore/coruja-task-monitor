@@ -13,30 +13,59 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Verify submodule commits exist in remotes
+      - name: Verify submodule state
         run: |
+          git submodule status --recursive
           git submodule foreach --recursive 'git status --short'
 
-      - name: Install Rust toolchain & metadata tools
+      - name: Install toolchain & validation dependencies
         run: |
-          rustup component add rustfmt
+          rustup component add rustfmt clippy
           sudo apt-get update
-          sudo apt-get install -y libglib2.0-dev desktop-file-utils appstream
+          sudo apt-get install -y \
+            libglib2.0-dev desktop-file-utils appstream gettext shellcheck \
+            clang lld cmake pkg-config libudev-dev libdbus-1-dev
 
-      - name: Check formatting (main, magpie, app-rummage, graph-widget)
+      - name: Validate setup script (sh -n & shellcheck)
         run: |
-          cargo fmt --check
-          (cd subprojects/magpie && cargo fmt --check)
-          (cd subprojects/magpie/platform-linux/crates/app-rummage && cargo fmt --check)
-          (cd subprojects/graph-widget && cargo fmt --check)
+          sh -n subprojects/magpie/platform-linux/bin/coruja-magpie-setup-linux
+          shellcheck -s sh subprojects/magpie/platform-linux/bin/coruja-magpie-setup-linux
 
-      - name: Run app-rummage unit tests
+      - name: Check formatting (all 4 repositories)
         run: |
-          (cd subprojects/magpie/platform-linux/crates/app-rummage && cargo test)
+          cargo fmt --all -- --check
+          (cd subprojects/magpie && cargo fmt --all -- --check)
+          (cd subprojects/magpie/platform-linux/crates/app-rummage && cargo fmt --all -- --check)
+          (cd subprojects/graph-widget && cargo fmt --all -- --check)
 
-      - name: Validate GSettings schema, Desktop file, and AppStream metadata
+      - name: Run unit tests (app-rummage & magpie-platform-linux)
         run: |
+          (cd subprojects/magpie/platform-linux/crates/app-rummage && cargo test --lib)
+          (cd subprojects/magpie && cargo test -p magpie-platform-linux --lib)
+
+      - name: Validate translations, GSettings schema, Desktop, and AppStream
+        run: |
+          msgfmt --check -o /dev/null po/pt_BR.po
+          msgfmt --check -o /dev/null po/es.po
           glib-compile-schemas --strict --dry-run data/
           sed 's/@APP_ID@/io.github.bulldozestore.CorujaTaskMonitor/g; s/@BINARY_NAME@/coruja-task-monitor/g' \
             data/io.github.bulldozestore.CorujaTaskMonitor.desktop.in > /tmp/coruja.desktop
           desktop-file-validate /tmp/coruja.desktop
+          sed 's/@APP_ID@/io.github.bulldozestore.CorujaTaskMonitor/g' \
+            data/io.github.bulldozestore.CorujaTaskMonitor.metainfo.xml.in > /tmp/coruja.metainfo.xml
+          appstreamcli validate --no-net /tmp/coruja.metainfo.xml
+
+  flatpak-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout with recursive submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Flatpak (no release or global install)
+        uses: flatpak/flatpak-github-action/flatpak-builder@v6
+        with:
+          bundle: coruja-task-monitor.flatpak
+          manifest-path: flatpak/io.github.bulldozestore.CorujaTaskMonitor.json
+          cache-key: flatpak-builder-${{ hashFiles('flatpak/io.github.bulldozestore.CorujaTaskMonitor.json') }}

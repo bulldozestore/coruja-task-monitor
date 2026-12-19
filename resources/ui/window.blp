@@ -277,9 +277,9 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                         ]
                     }
 
-                    LinkButton support_button {
-                        uri: "https://corujataskmonitor.pages.dev";
-                        tooltip-text: _("Support Coruja Task Monitor");
+                    Button support_button {
+                        sensitive: false;
+                        tooltip-text: _("Support link not configured yet");
 
                         styles [
                             "caption",

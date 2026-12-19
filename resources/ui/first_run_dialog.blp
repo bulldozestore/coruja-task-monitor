@@ -58,7 +58,7 @@ template $FirstRunDialog: Adw.Dialog {
             wrap: true;
             wrap-mode: word_char;
             max-width-chars: 80;
-            label: _("The setup configures: (1) Linux capabilities on `nethogs` (CAP_NET_ADMIN, CAP_NET_RAW, CAP_DAC_READ_SEARCH, CAP_SYS_PTRACE) for per-process network usage; (2) an exclusive Coruja udev rule (99-coruja-powercap.rules) making CPU energy counters readable by all users (CVE-2020-8695 / CVE-2020-12912); and (3) `sensors-detect --auto` (which cannot be automatically reverted). Reverting restores prior `nethogs` capabilities and the previous udev state.");
+            label: _("The setup configures: (1) minimal Linux capabilities on `nethogs` (CAP_NET_ADMIN, CAP_NET_RAW) for per-process network usage; (2) an exclusive Coruja udev rule (99-coruja-powercap.rules) making CPU energy counters readable by all users (CVE-2020-8695 / CVE-2020-12912); and (3) `sensors-detect --auto` (which cannot be automatically reverted). Reverting restores prior `nethogs` capabilities and the previous udev state.");
         }
 
         Label notice {
