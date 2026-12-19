@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout with recursive submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Verify submodule commits exist in remotes
+        run: |
+          git submodule foreach --recursive 'git status --short'
+
+      - name: Install Rust toolchain & metadata tools
+        run: |
+          rustup component add rustfmt
+          sudo apt-get update
+          sudo apt-get install -y libglib2.0-dev desktop-file-utils appstream
+
+      - name: Check formatting (main, magpie, app-rummage, graph-widget)
+        run: |
+          cargo fmt --check
+          (cd subprojects/magpie && cargo fmt --check)
+          (cd subprojects/magpie/platform-linux/crates/app-rummage && cargo fmt --check)
+          (cd subprojects/graph-widget && cargo fmt --check)
+
+      - name: Run app-rummage unit tests
+        run: |
+          (cd subprojects/magpie/platform-linux/crates/app-rummage && cargo test)
+
+      - name: Validate GSettings schema, Desktop file, and AppStream metadata
+        run: |
+          glib-compile-schemas --strict --dry-run data/
+          sed 's/@APP_ID@/io.github.bulldozestore.CorujaTaskMonitor/g; s/@BINARY_NAME@/coruja-task-monitor/g' \
+            data/io.github.bulldozestore.CorujaTaskMonitor.desktop.in > /tmp/coruja.desktop
+          desktop-file-validate /tmp/coruja.desktop

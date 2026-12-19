@@ -278,7 +278,6 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                     }
 
                     LinkButton support_button {
-                        label: _("♥ Support");
                         uri: "https://corujataskmonitor.pages.dev";
                         tooltip-text: _("Support Coruja Task Monitor");
 
@@ -287,6 +286,18 @@ template $MissionCenterWindow: Adw.ApplicationWindow {
                             "pill",
                             "coruja-support-pill",
                         ]
+
+                        child: Box {
+                            spacing: 6;
+
+                            Image {
+                                icon-name: "emblem-favorite-symbolic";
+                            }
+
+                            Label {
+                                label: _("Support the project");
+                            }
+                        };
                     }
                 }
             };

@@ -498,6 +498,79 @@ fn app_id(fallback: String) -> String {
     app_id
 }
 
+fn extract_ini_group(content: &str, group_header: &str) -> Option<String> {
+    let mut collecting = false;
+    let mut out = Vec::new();
+    for line in content.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with('[') && trimmed.ends_with(']') {
+            if collecting {
+                break;
+            }
+            if trimmed == group_header {
+                collecting = true;
+            }
+            continue;
+        }
+        if collecting && !trimmed.is_empty() {
+            out.push(line);
+        }
+    }
+    if out.is_empty() {
+        None
+    } else {
+        Some(out.join("\n"))
+    }
+}
+
+fn migrate_keyfile_at(new_keyfile: &std::path::Path, candidate_sources: &[PathBuf]) {
+    const NEW_GROUP: &str = "[io/github/bulldozestore/CorujaTaskMonitor]";
+    const OLD_GROUP: &str = "[io/missioncenter/MissionCenter]";
+
+    let existing_new = std::fs::read_to_string(new_keyfile).ok();
+    if let Some(ref content) = existing_new {
+        if content.lines().any(|l| l.trim() == NEW_GROUP) {
+            return;
+        }
+    }
+
+    let Some(legacy_body) = candidate_sources
+        .iter()
+        .filter(|p| p.exists())
+        .filter_map(|p| std::fs::read_to_string(p).ok())
+        .find_map(|c| extract_ini_group(&c, OLD_GROUP))
+    else {
+        return;
+    };
+
+    let mut final_content = existing_new.unwrap_or_default();
+    if !final_content.is_empty() && !final_content.ends_with('\n') {
+        final_content.push('\n');
+    }
+    final_content.push_str(NEW_GROUP);
+    final_content.push('\n');
+    final_content.push_str(&legacy_body);
+    final_content.push('\n');
+
+    if let Some(parent) = new_keyfile.parent() {
+        if let Err(e) = std::fs::create_dir_all(parent) {
+            eprintln!(
+                "Failed to create settings directory {}: {}",
+                parent.display(),
+                e
+            );
+            return;
+        }
+    }
+    if let Err(e) = std::fs::write(new_keyfile, final_content) {
+        eprintln!(
+            "Failed to migrate legacy settings to {}: {}",
+            new_keyfile.display(),
+            e
+        );
+    }
+}
+
 fn migrate_legacy_settings() {
     let config_root = env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -505,33 +578,20 @@ fn migrate_legacy_settings() {
     let Some(config_root) = config_root else {
         return;
     };
-
     let new_keyfile = config_root.join("glib-2.0/settings/keyfile");
+
+    let mut sources = Vec::new();
+    if let Some(home) = env::var_os("HOME").map(PathBuf::from) {
+        sources.push(
+            home.join(".var/app/io.missioncenter.MissionCenter/config/glib-2.0/settings/keyfile"),
+        );
+        sources.push(home.join(".config/glib-2.0/settings/keyfile"));
+    }
     if new_keyfile.exists() {
-        return;
+        sources.push(new_keyfile.clone());
     }
 
-    let Some(home) = env::var_os("HOME").map(PathBuf::from) else {
-        return;
-    };
-    let old_keyfile =
-        home.join(".var/app/io.missioncenter.MissionCenter/config/glib-2.0/settings/keyfile");
-    if !old_keyfile.exists() {
-        return;
-    }
-
-    let Ok(content) = std::fs::read_to_string(&old_keyfile) else {
-        return;
-    };
-
-    let migrated = content.replace(
-        "[io/missioncenter/MissionCenter]",
-        "[io/github/bulldozestore/CorujaTaskMonitor]",
-    );
-    if let Some(parent) = new_keyfile.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
-    let _ = std::fs::write(&new_keyfile, migrated);
+    migrate_keyfile_at(&new_keyfile, &sources);
 }
 
 fn main() {

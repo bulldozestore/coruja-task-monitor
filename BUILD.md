@@ -1,161 +1,46 @@
-# Building Mission Center
+# Building Coruja Task Monitor
 
-Mission Center can be built natively for your host OS or packaged as an AppImage, Snap or Flatpak.
+Coruja Task Monitor is built using Meson, Cargo, GTK4, Libadwaita, Blueprint, and Flatpak.
 
-## Native
-
-**Requirements:**
-
-| Dependency                 | Comment             | Minimum Version |
-|----------------------------|---------------------|----------------:|
-| Meson                      |                     |           1.0.2 |
-| Rust                       |                     |            1.98 |
-| CMake                      |                     |            3.15 |
-| Python3                    |                     |            3.10 |
-| Blueprint Compiler         |                     |          0.19.0 |
-| patch                      | Used to patch NVTOP |             N/A |
-| DRM development libraries  |                     |             N/A |
-| GBM development libraries  |                     |             N/A |
-| udev development libraries |                     |             N/A |
-| GLib                       |                     |            2.88 |
-| GTK 4                      |                     |            4.22 |
-| libadwaita                 |                     |             1.9 |
-
-**Build instructions**
-
-Note: A native build requires, at least, GLib 2.88, GTK 4.22 and libadwaita 1.9. That means ArchLinux >= 20260501,
-Fedora >= 44, Ubuntu >= 26.04, openSUSE Tumbleweed.
+## 1. Clone with submodules
 
 ```bash
-# The build needs the Git submodules, so clone with `--recursive`
-git clone --recursive https://gitlab.com/mission-center-devs/mission-center
-cd mission-center
-
-# On Ubuntu 26.04 all dependencies, except for the Rust toolchain, can be installed with:
-sudo apt install blueprint-compiler build-essential cmake curl desktop-file-utils gettext git libadwaita-1-dev libdrm-dev libgbm-dev libudev-dev meson pkg-config
-
-# On openSUSE Tumbleweed they can be installed with:
-sudo zypper install blueprint-compiler gcc gcc-c++ make cmake curl desktop-file-utils gettext-tools git libadwaita-devel libdrm-devel libgbm-devel systemd-devel meson pkg-config
-
-BUILD_ROOT="$(pwd)/build-meson-debug"
-
-meson setup "$BUILD_ROOT" -Dbuildtype=debug # Alternatively pass `-Dbuildtype=release` for a release build
-ninja -C "$BUILD_ROOT"
+git clone --recursive https://github.com/bulldozestore/coruja-task-monitor.git
+cd coruja-task-monitor
 ```
 
-### Running from the build directory
-
-Running the app from the build directory (for development or debugging) requires some set up:
+If already cloned without submodules:
 
 ```bash
-export PATH="$BUILD_ROOT/subprojects/magpie/src:$PATH"
-export GSETTINGS_SCHEMA_DIR="$BUILD_ROOT/data"
-export MC_MAGPIE_HW_DB="$BUILD_ROOT/subprojects/magpie/platform-linux/hwdb/hw.db"
-export MC_RESOURCE_DIR="$BUILD_ROOT/resources"
-
-glib-compile-schemas --strict --targetdir="$BUILD_ROOT/data" data
+git submodule update --init --recursive
 ```
 
-And then to run the app:
+## 2. Flatpak Build (Recommended)
 
 ```bash
-"$BUILD_ROOT/src/missioncenter"
+flatpak-builder --user --force-clean --disable-rofiles-fuse --ccache build-flatpak flatpak/io.github.bulldozestore.CorujaTaskMonitor.json
 ```
 
-### Installing
+Run in isolation without replacing any existing installation:
 
 ```bash
-ninja -C "$BUILD_ROOT" install
+flatpak build --socket=x11 --socket=wayland --socket=session-bus --socket=system-bus --share=ipc --device=all build-flatpak coruja-task-monitor
 ```
 
-And run the app from your launcher or from the command-line:
+## 3. Native Meson Build
+
+Ensure `gtk4`, `libadwaita-1`, `blueprint-compiler`, `meson`, `ninja`, `rustc`, `cargo`, `clang`, `lld`, and `gettext` are installed, then:
 
 ```bash
-missioncenter
+meson setup builddir
+ninja -C builddir
 ```
 
-## AppImage
-
-The AppImage can be built in two steps. Both steps are destructive since they install packages and replace system files,
-so they should, ideally, be run in containers. The examples use Podman but Docker works just as well. The scripts are
-meant to be run from the root of the source tree.
-
-First, build Mission Center together with recent GTK and libadwaita releases in an Ubuntu 24.04 container. The result
-is written to `_build/portable`:
+## 4. Static Checks and Tests
 
 ```bash
-podman run --rm -v "$(pwd)":/hostfs -e VERSION_STRING="$(git describe --tags --always)" \
-    docker.io/library/ubuntu:24.04 bash /hostfs/support/build-with-gtk-libadwaita.sh
-```
-
-Then package it in an Arch Linux container:
-
-```bash
-podman run --rm -v "$(pwd)":/hostfs docker.io/library/archlinux:latest \
-    bash -c 'cp -r /hostfs/_build/portable/usr / && bash /hostfs/support/create-appimage.sh'
-```
-
-The AppImage is written to the root of the source tree as `MissionCenter-<version>-<arch>.AppImage`. If building for
-ARM64, use the `docker.io/pkgforge/archlinux:latest` image instead.
-
-## Snap
-
-The Snap package uses the output of the first AppImage step (`_build/portable`) and custom Snapcraft container, that
-contains a fix that upstream won't merge.
-
-After running the build step for the AppImage continue with:
-
-```bash
-mkdir -p snap/local
-cp -r _build/portable/usr snap/local/
-cp -r _build/portable/dependencies/* snap/local/
-
-podman run --rm -v "$(pwd)":/project registry.gitlab.com/mission-center-devs/build-tools/snapcraft:x86-latest
-```
-
-The Snap is written to the root of the source tree as `mission-center_<version>_<arch>.snap`. If building for ARM64, use
-the `arm-latest` tag.
-
-## Flatpak
-
-**Requirements:**
-
-* Flatpak
-* Flatpak-Builder
-
-Add the `flathub` repo if not already present:
-
-```bash
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-```
-
-Install the required Flatpak runtimes and SDKs:
-
-```bash
-flatpak install -y \
-    org.freedesktop.Platform//26.08 \
-    org.freedesktop.Sdk//26.08 \
-    org.gnome.Platform//51 \
-    org.gnome.Sdk//51
-```
-
-Finally build a Flatpak package:
-
-```bash
-cd flatpak
-flatpak-builder --repo=repo --ccache --force-clean build io.missioncenter.MissionCenter.json
-flatpak build-bundle repo missioncenter.flatpak io.missioncenter.MissionCenter
-```
-
-Install the package:
-
-```bash
-flatpak uninstall -y io.missioncenter.MissionCenter
-flatpak install -y missioncenter.flatpak
-```
-
-Run the app from your launcher or from the command-line:
-
-```bash
-flatpak run io.missioncenter.MissionCenter
+cargo fmt --check
+glib-compile-schemas --strict --dry-run build-flatpak/files/share/glib-2.0/schemas
+desktop-file-validate build-flatpak/export/share/applications/io.github.bulldozestore.CorujaTaskMonitor.desktop
+appstreamcli validate --no-net build-flatpak/export/share/metainfo/io.github.bulldozestore.CorujaTaskMonitor.metainfo.xml
 ```

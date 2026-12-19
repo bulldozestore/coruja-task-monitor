@@ -36,20 +36,32 @@ use super::settings::is_tree_view;
 
 pub fn update_app_icons(
     app_map: &HashMap<String, App>,
-    process_map: &HashMap<u32, Process>,
+    _process_map: &HashMap<u32, Process>,
     app_icons: &mut HashMap<u32, LightCachedIcon>,
 ) {
+    use gtk::glib::g_debug;
+
     app_icons.clear();
 
-    for app in app_map.values() {
+    let mut apps: Vec<&App> = app_map.values().collect();
+    apps.sort_by(|a, b| a.id.cmp(&b.id));
+
+    for app in apps {
         let icon = LightCachedIcon::AppCachedKey(app.id.clone(), 16);
         for pid in &app.pids {
+            if let Some(prev) = app_icons.get(pid) {
+                if prev != &icon {
+                    g_debug!(
+                        "CorujaTaskMonitor::ProcessTree",
+                        "PID {} matched multiple apps; keeping deterministic owner over {}",
+                        pid,
+                        app.id
+                    );
+                }
+                continue;
+            }
             app_icons.insert(*pid, icon.clone());
         }
-    }
-
-    if !is_tree_view() {
-        propagate_app_icons(process_map, app_icons);
     }
 }
 
@@ -428,7 +440,9 @@ fn update_service(
             let usage_stats = process.merged_usage_stats(&process_map);
 
             set_stats(&row_model, &usage_stats);
-        } // else clear usage stats?
+        } else {
+            set_empty_stats(&row_model);
+        }
 
         let app_children = row_model.children();
 

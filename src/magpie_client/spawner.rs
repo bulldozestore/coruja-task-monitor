@@ -27,7 +27,10 @@ pub const PR_SET_PDEATHSIG: i32 = 1;
 extern "C" {
     pub fn prctl(option: i32, ...) -> i32;
     pub fn signal(signum: i32, handler: usize) -> usize;
+    pub fn getppid() -> i32;
 }
+
+const SIG_ERR: usize = usize::MAX;
 
 static TERMINATE_CHILD: AtomicBool = AtomicBool::new(false);
 extern "C" fn on_sigusr1(_: i32) {
@@ -37,8 +40,16 @@ extern "C" fn on_sigusr1(_: i32) {
 fn main() {
     #[cfg(target_os = "linux")]
     unsafe {
-        signal(SIGUSR1, on_sigusr1 as *const extern "C" fn(i32) as usize);
-        prctl(PR_SET_PDEATHSIG, SIGUSR1);
+        let initial_ppid = getppid();
+        if signal(SIGUSR1, on_sigusr1 as *const extern "C" fn(i32) as usize) == SIG_ERR {
+            eprintln!("Warning: failed to install SIGUSR1 handler in spawner");
+        }
+        if prctl(PR_SET_PDEATHSIG, SIGUSR1) != 0 {
+            eprintln!("Warning: failed to set PR_SET_PDEATHSIG in spawner");
+        }
+        if getppid() != initial_ppid {
+            return;
+        }
     }
 
     let mut child = match std::process::Command::new("/usr/bin/flatpak-spawn")
@@ -72,4 +83,5 @@ fn main() {
     }
 
     let _ = child.kill();
+    let _ = child.wait();
 }

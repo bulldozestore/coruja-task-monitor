@@ -177,23 +177,21 @@ mod imp {
                         }
 
                         let list_item = this.list_item();
-                        match app!().sys_info().and_then(move |sys_info| {
-                            match this.switch_enabled.is_active() {
-                                // Emitted after the switch is toggled
-                                true => sys_info.enable_service(list_item.service_id()),
-                                false => sys_info.disable_service(list_item.service_id()),
+                        let desired_state = this.switch_enabled.is_active();
+                        if let Err(e) = app!().sys_info().map(|sys_info| {
+                            if desired_state {
+                                sys_info.enable_service(list_item.service_id());
+                            } else {
+                                sys_info.disable_service(list_item.service_id());
                             }
-
-                            Ok(())
                         }) {
-                            Err(e) => {
-                                g_warning!(
-                                    "CorujaTaskMonitor::ServiceDetailsDialog",
-                                    "Failed to get `sys_info`: {}",
-                                    e
-                                );
-                            }
-                            _ => {}
+                            g_warning!(
+                                "CorujaTaskMonitor::ServiceDetailsDialog",
+                                "Failed to get `sys_info`: {}",
+                                e
+                            );
+                            this.list_item_enabled_user_change.set(false);
+                            this.switch_enabled.set_active(!desired_state);
                         }
                     }
                 }

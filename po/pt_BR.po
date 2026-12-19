@@ -3350,8 +3350,11 @@ msgstr "Gráfico"
 msgid "Bar"
 msgstr "Barra"
 
-msgid "♥ Support"
-msgstr "♥ Apoiar"
+msgid "Support the project"
+msgstr "Apoie o projeto"
+
+msgid "_About Coruja Task Monitor"
+msgstr "_Sobre o Coruja Task Monitor"
 
 msgid "Support Coruja Task Monitor"
 msgstr "Apoiar o desenvolvimento do Coruja Task Monitor"
@@ -3364,6 +3367,3 @@ msgstr "Mini"
 
 msgid "Expand"
 msgstr "Expandir"
-
-msgid "_About Coruja Task Monitor"
-msgstr "_Sobre o Coruja Task Monitor"
