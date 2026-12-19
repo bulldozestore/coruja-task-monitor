@@ -462,7 +462,9 @@ pub fn show_error_dialog_and_exit(message: &str) -> ! {
         error_dialog.present(app_window.as_ref());
     });
 
-    loop {}
+    loop {
+        std::thread::park();
+    }
 }
 
 fn app_id(fallback: String) -> String {

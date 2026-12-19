@@ -601,8 +601,9 @@ impl Client {
             } else {
                 if is_flatpak() {
                     Arc::from(format!(
-                        "ipc://{}/magpie.ipc\0",
-                        flatpak_data_dir().display()
+                        "ipc://{}/magpie_{}.ipc\0",
+                        flatpak_data_dir().display(),
+                        random_string::<8>()
                     ))
                 } else {
                     Arc::from(format!("ipc:///tmp/magpie_{}.ipc\0", random_string::<8>()))
@@ -697,6 +698,8 @@ impl Client {
                 }
 
                 let _ = child.kill();
+                let _ = child.wait();
+                let _ = std::fs::remove_file(socket_addr[6..].trim_end_matches('\0'));
             })
         }
 

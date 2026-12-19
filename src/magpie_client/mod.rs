@@ -70,13 +70,23 @@ fn flatpak_app_path() -> &'static str {
             };
 
             let section = match ini.section(Some("Instance")) {
-                None => panic!("Unable to find `Instance` section in `/.flatpak-info`"),
+                None => {
+                    g_warning!(
+                        "MissionCenter::SysInfo",
+                        "Unable to find `Instance` section in `/.flatpak-info`"
+                    );
+                    return "".to_owned();
+                }
                 Some(section) => section,
             };
 
             match section.get("app-path") {
                 None => {
-                    panic!("Unable to find `app-path` key in section `Instance` missing from `/.flatpak-info`")
+                    g_warning!(
+                        "MissionCenter::SysInfo",
+                        "Unable to find `app-path` key in `Instance` section of `/.flatpak-info`"
+                    );
+                    "".to_owned()
                 }
                 Some(app_path) => app_path.to_owned(),
             }
