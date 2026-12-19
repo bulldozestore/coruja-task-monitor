@@ -24,7 +24,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             libglib2.0-dev desktop-file-utils appstream gettext shellcheck \
-            clang lld cmake pkg-config libudev-dev libdbus-1-dev libgbm-dev
+            clang lld cmake pkg-config libudev-dev libdbus-1-dev libgbm-dev libdrm-dev
 
       - name: Validate setup script (sh -n & shellcheck)
         run: |
@@ -63,9 +63,16 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install Flatpak & build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder xvfb
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+
       - name: Build Flatpak (no release or global install)
         uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: coruja-task-monitor.flatpak
           manifest-path: flatpak/io.github.bulldozestore.CorujaTaskMonitor.json
           cache-key: flatpak-builder-${{ hashFiles('flatpak/io.github.bulldozestore.CorujaTaskMonitor.json') }}
+          run-tests: false
