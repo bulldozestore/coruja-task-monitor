@@ -211,32 +211,42 @@ h2 {
 .card h3 { margin-top: 0; }
 
 pre {
+  margin: 0;
   background: #0b1015;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
-  overflow-x: auto;
-  font-size: 0.85rem;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .code-box {
-  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  background: #0b1015;
 }
 
-.code-box pre {
-  padding-right: 78px;
+.code-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .copy-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
   border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 0.78rem;
+  padding: 4px 12px;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
