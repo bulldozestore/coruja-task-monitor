@@ -25,9 +25,12 @@ const I18N = {
     cap_serv: "Serviços — Filtros rápidos por estado e ações de iniciar, parar e reiniciar.",
     cap_mini: "Modo Mini — Painel compacto com CPU, RAM, discos, rede e GPU.",
     dl_title: "Download e Instalação (Linux)",
-    dl_flathub: "Canal principal de distribuição (submissão em preparação; instalação ficará disponível após aprovação oficial na Flathub).",
-    dl_gh: "Baixe o pacote Flatpak oficial da release v1.2.0-coruja.1 ou acesse o código-fonte no GitHub.",
+    dl_direct_title: "Download Direto — Flatpak (v1.2.0-coruja.1)",
+    dl_flathub_title: "Flathub (Em Preparação)",
+    dl_flathub: "O aplicativo ainda não está publicado na loja Flathub (aguardando requisitos de histórico e revisão). Enquanto isso, use o download direto ao lado.",
+    dl_gh: "Baixe o pacote Flatpak oficial da release v1.2.0-coruja.1 e instale no Linux Mint, Ubuntu, Fedora ou outra distro com Flatpak.",
     dl_flatpak_btn: "Baixar .flatpak (x86_64)",
+    dl_source_btn: "Código-fonte no GitHub",
     ver_title: "Histórico de Versões"
   },
   en: {
@@ -56,9 +59,12 @@ const I18N = {
     cap_serv: "Services — Quick state filters and start/stop/restart actions.",
     cap_mini: "Mini Mode — Compact panel for CPU, RAM, drives, network and GPU.",
     dl_title: "Download & Installation (Linux)",
-    dl_flathub: "Primary distribution channel (submission in preparation; install command will be available after Flathub approval).",
-    dl_gh: "Download the official Flatpak bundle from release v1.2.0-coruja.1 or browse the source code on GitHub.",
+    dl_direct_title: "Direct Download — Flatpak (v1.2.0-coruja.1)",
+    dl_flathub_title: "Flathub (Pending)",
+    dl_flathub: "Not published on Flathub yet (pending development-history and review requirements). Please use the direct Flatpak download.",
+    dl_gh: "Download the official Flatpak bundle from release v1.2.0-coruja.1 and install on Linux Mint, Ubuntu, Fedora, or any Flatpak-enabled distro.",
     dl_flatpak_btn: "Download .flatpak (x86_64)",
+    dl_source_btn: "Source code on GitHub",
     ver_title: "Version History"
   },
   es: {
@@ -87,9 +93,12 @@ const I18N = {
     cap_serv: "Servicios — Filtros rápidos por estado y acciones de iniciar, detener y reiniciar.",
     cap_mini: "Modo Mini — Panel compacto con CPU, RAM, discos, red y GPU.",
     dl_title: "Descarga e Instalación (Linux)",
-    dl_flathub: "Canal principal de distribución (envío en preparación; la instalación estará disponible tras la aprobación oficial en Flathub).",
-    dl_gh: "Descarga el paquete Flatpak oficial de la release v1.2.0-coruja.1 o consulta el código fuente en GitHub.",
+    dl_direct_title: "Descarga Directa — Flatpak (v1.2.0-coruja.1)",
+    dl_flathub_title: "Flathub (En Preparación)",
+    dl_flathub: "Aún no está publicado en Flathub (pendiente de requisitos de historial y revisión). Mientras tanto, usa la descarga directa de Flatpak.",
+    dl_gh: "Descarga el paquete Flatpak oficial de la release v1.2.0-coruja.1 e instálalo en Linux Mint, Ubuntu, Fedora o cualquier distro con Flatpak.",
     dl_flatpak_btn: "Descargar .flatpak (x86_64)",
+    dl_source_btn: "Código fuente en GitHub",
     ver_title: "Historial de Versiones"
   }
 };
