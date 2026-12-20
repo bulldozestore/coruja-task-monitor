@@ -219,6 +219,33 @@ pre {
   font-size: 0.85rem;
 }
 
+.code-box {
+  position: relative;
+}
+
+.code-box pre {
+  padding-right: 78px;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  border-color: var(--emerald);
+  color: var(--emerald);
+}
+
 .shots-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

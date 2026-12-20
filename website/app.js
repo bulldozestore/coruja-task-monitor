@@ -28,9 +28,11 @@ const I18N = {
     dl_direct_title: "Download Direto — Flatpak (v1.2.0-coruja.1)",
     dl_flathub_title: "Flathub (Em Preparação)",
     dl_flathub: "O aplicativo ainda não está publicado na loja Flathub (aguardando requisitos de histórico e revisão). Enquanto isso, use o download direto ao lado.",
-    dl_gh: "Baixe o pacote Flatpak oficial da release v1.2.0-coruja.1 e instale no Linux Mint, Ubuntu, Fedora ou outra distro com Flatpak.",
+    dl_gh: "Baixe o pacote Flatpak oficial da release v1.2.0-coruja.1 ou instale direto pelo Terminal:",
     dl_flatpak_btn: "Baixar .flatpak (x86_64)",
     dl_source_btn: "Código-fonte no GitHub",
+    copy_btn: "Copiar",
+    copied_btn: "Copiado!",
     ver_title: "Histórico de Versões"
   },
   en: {
@@ -62,9 +64,11 @@ const I18N = {
     dl_direct_title: "Direct Download — Flatpak (v1.2.0-coruja.1)",
     dl_flathub_title: "Flathub (Pending)",
     dl_flathub: "Not published on Flathub yet (pending development-history and review requirements). Please use the direct Flatpak download.",
-    dl_gh: "Download the official Flatpak bundle from release v1.2.0-coruja.1 and install on Linux Mint, Ubuntu, Fedora, or any Flatpak-enabled distro.",
+    dl_gh: "Download the official Flatpak bundle from release v1.2.0-coruja.1 or install directly via Terminal:",
     dl_flatpak_btn: "Download .flatpak (x86_64)",
     dl_source_btn: "Source code on GitHub",
+    copy_btn: "Copy",
+    copied_btn: "Copied!",
     ver_title: "Version History"
   },
   es: {
@@ -96,9 +100,11 @@ const I18N = {
     dl_direct_title: "Descarga Directa — Flatpak (v1.2.0-coruja.1)",
     dl_flathub_title: "Flathub (En Preparación)",
     dl_flathub: "Aún no está publicado en Flathub (pendiente de requisitos de historial y revisión). Mientras tanto, usa la descarga directa de Flatpak.",
-    dl_gh: "Descarga el paquete Flatpak oficial de la release v1.2.0-coruja.1 e instálalo en Linux Mint, Ubuntu, Fedora o cualquier distro con Flatpak.",
+    dl_gh: "Descarga el paquete Flatpak oficial de la release v1.2.0-coruja.1 o instálalo directo desde la Terminal:",
     dl_flatpak_btn: "Descargar .flatpak (x86_64)",
     dl_source_btn: "Código fuente en GitHub",
+    copy_btn: "Copiar",
+    copied_btn: "¡Copiado!",
     ver_title: "Historial de Versiones"
   }
 };
@@ -117,4 +123,27 @@ function setLang(lang) {
 
 document.querySelectorAll(".lang-btn").forEach((btn) => {
   btn.addEventListener("click", () => setLang(btn.getAttribute("data-lang")));
+});
+
+let currentLang = "pt";
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    currentLang = btn.getAttribute("data-lang") || "pt";
+  });
+});
+
+document.querySelectorAll(".copy-btn").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const targetId = btn.getAttribute("data-copy-target");
+    const codeEl = targetId ? document.getElementById(targetId) : null;
+    if (!codeEl) return;
+    try {
+      await navigator.clipboard.writeText(codeEl.textContent.trim());
+      const dict = I18N[currentLang] || I18N.pt;
+      btn.textContent = dict.copied_btn;
+      setTimeout(() => {
+        btn.textContent = dict.copy_btn;
+      }, 1800);
+    } catch (_) {}
+  });
 });

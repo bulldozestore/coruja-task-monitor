@@ -112,8 +112,11 @@
         <div class="cards two-col">
           <article class="card">
             <h3 data-i18n="dl_direct_title">Download Direto — Flatpak (v1.2.0-coruja.1)</h3>
-            <p data-i18n="dl_gh">Baixe o pacote Flatpak oficial da release v1.2.0-coruja.1 e instale no Linux Mint, Ubuntu, Fedora ou outra distro com Flatpak.</p>
-            <pre><code>flatpak install --user ./coruja-task-monitor-1.2.0-coruja.1-x86_64.flatpak</code></pre>
+            <p data-i18n="dl_gh">Baixe o pacote Flatpak oficial da release v1.2.0-coruja.1 ou instale direto pelo Terminal:</p>
+            <div class="code-box">
+              <pre><code id="install-cmd">curl -fLO https://github.com/bulldozestore/coruja-task-monitor/releases/download/v1.2.0-coruja.1/coruja-task-monitor-1.2.0-coruja.1-x86_64.flatpak &amp;&amp; flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo &amp;&amp; flatpak install --user -y ./coruja-task-monitor-1.2.0-coruja.1-x86_64.flatpak &amp;&amp; rm -f ./coruja-task-monitor-1.2.0-coruja.1-x86_64.flatpak</code></pre>
+              <button type="button" class="copy-btn" data-copy-target="install-cmd" data-i18n="copy_btn">Copiar</button>
+            </div>
             <div class="cta-row">
               <a class="btn btn-primary btn-sm" href="https://github.com/bulldozestore/coruja-task-monitor/releases/download/v1.2.0-coruja.1/coruja-task-monitor-1.2.0-coruja.1-x86_64.flatpak" data-i18n="dl_flatpak_btn">Baixar .flatpak (x86_64)</a>
               <a class="btn btn-outline btn-sm" href="https://github.com/bulldozestore/coruja-task-monitor/releases/tag/v1.2.0-coruja.1" target="_blank" rel="noopener">Release v1.2.0-coruja.1</a>
